@@ -1,3 +1,9 @@
+## [1.2.0](https://github.com/MintOcha/BetterOneNote/compare/v1.1.1...v1.2.0) (2026-12-10)
+
+### ✨ New Features
+
+* honest unsynced indicator, drag-to-reorder pens, and scrollable pen tray ([dc68e5b](https://github.com/MintOcha/BetterOneNote/commit/dc68e5ba394dfe8242a8e7a63c93d4935e7c480e))
+
 ## [1.1.1](https://github.com/MintOcha/BetterOneNote/compare/v1.1.0...v1.1.1) (2026-12-10)
 
 ### 🐛 Bug Fixes
