@@ -119,15 +119,15 @@ Ruler, equation editor, ink-to-math — asked about, deliberately benched. This 
 
 ## 📸 Screenshot gallery
 
-Full-frame demos. Page content is placeholder (`Demo table`, `Weekly plan`, `Sketchbook`) — real notes never leave the tablet; ribbon close-ups in the tour above are cropped to the UI only.
+Captured live on device on the demo **Test page** (`this page is a test / it has content`) — real study notes are never published; ribbon close-ups in the tour above are cropped to the UI only.
 
-| Home / Table | Draw |
+| Home (Bold + Italic active) | Insert Table picker |
 |---|---|
-| ![Full Home with demo table](assets/screenshots/full-home.jpg) | ![Full Draw with placeholder ink](assets/screenshots/full-draw.jpg) |
-| Insert | Formatting |
-| ![Full Insert](assets/screenshots/full-insert.jpg) | ![Full Formatting](assets/screenshots/full-formatting.jpg) |
-| View | |
-| ![Full View](assets/screenshots/full-view.jpg) | |
+| ![Full Home on Test page](assets/screenshots/full-home.jpg) | ![Insert Table grid picker](assets/screenshots/full-picker.jpg) |
+| Draw | Insert |
+| ![Full Draw pill](assets/screenshots/full-draw.jpg) | ![Full Insert](assets/screenshots/full-insert.jpg) |
+| View | Home (clean) |
+| ![Full View](assets/screenshots/full-view.jpg) | ![Full Home clean](assets/screenshots/full-home-test.jpg) |
 
 ---
 
