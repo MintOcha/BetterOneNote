@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-10T11:26:32",
-  "description": "## [1.2.0](https://github.com/MintOcha/BetterOneNote/compare/v1.1.1...v1.2.0) (2026-12-10)\n\n### ✨ New Features\n\n* honest unsynced indicator, drag-to-reorder pens, and scrollable pen tray ([dc68e5b](https://github.com/MintOcha/BetterOneNote/commit/dc68e5ba394dfe8242a8e7a63c93d4935e7c480e))",
-  "download_url": "https://github.com/MintOcha/BetterOneNote/releases/download/v1.2.0/patches-1.2.0.mpp",
+  "created_at": "2026-12-10T11:29:13",
+  "description": "## [1.2.1](https://github.com/MintOcha/BetterOneNote/compare/v1.2.0...v1.2.1) (2026-12-10)\n\n### 🐛 Bug Fixes\n\n* mark sync pending immediately on any text, ink, or ribbon edit ([3184c33](https://github.com/MintOcha/BetterOneNote/commit/3184c33caaff0aa3e5805d80ff81c0466e2620bf))",
+  "download_url": "https://github.com/MintOcha/BetterOneNote/releases/download/v1.2.1/patches-1.2.1.mpp",
   "signature_download_url": "",
-  "version": "1.2.0"
+  "version": "1.2.1"
 }
