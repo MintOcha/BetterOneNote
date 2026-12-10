@@ -94,11 +94,9 @@ the pens used to render as black boxes with semi-transparent icons. they're prop
 
 you can make as many of your own pens/highlighters as you want (16 colors, 5 thicknesses — the actual OneNote ones), tap to use, tap again to edit/reorder/delete. eraser, lasso and shapes are there, there's a Type button that actually exits ink mode (auto-exits when you switch tabs too), and drawing doesn't crash the app anymore — that was a null native handle, fixed.
 
-### sync, readable at a glance
+### sync button
 
-there's a sync button in the top bar next to search. cloud with a green check = synced, spinning arrows = syncing, coral `!` = something's wrong. tap it and it syncs now.
-
-it's wired to OneNote's real sync callbacks, and there's no dumb "Syncing…" toast at the bottom anymore because the icon already tells you.
+top bar, next to search, hooked into OneNote's sync callbacks. tap it to sync now. the arrows spin while it's working, `!` if it fails.
 
 ![View ribbon](assets/screenshots/ribbon-view.jpg)
 
@@ -110,7 +108,6 @@ ruler, equation editor, ink-to-math. i don't use them, most people don't, and ha
 
 ## 📸 Screenshot gallery
 
-Captured live on device on the demo **Test page** (`this page is a test / it has content`) — real study notes are never published; ribbon close-ups in the tour above are cropped to the UI only.
 
 | Table editing (contextual `Table` tab) | Insert Table picker (6×8 + Header row) |
 |---|---|
@@ -175,21 +172,10 @@ Architectures: **arm64-v8a · armeabi-v7a · x86_64**. All three patches are on 
 3. **OneNote Non-Root Native** — `libplat.so`, `sharedUserId`, MSAL spoof, versionCode normalization.
 
 > [!WARNING]
-> A re-signed build has a different signature than stock OneNote. **Back up / sync your notebooks first**, then uninstall stock OneNote before installing the patched build — Android won't install over a different signature, and uninstalling stock loses local unsynced data. On Xiaomi/HyperOS, watch the phone and tap **Install** on the USB-install prompt if it appears. Once you're on BetterOneNote, later builds install in place over it without losing data.
+> A re-signed build has a different signature than stock OneNote. **Back up / sync your notebooks first**, then uninstall stock OneNote before installing the patched build — Android won't install over a different signature, and uninstalling stock loses local unsynced data.
 
 ---
 
-## 🗺️ Roadmap — asked for, honestly not shipped yet
-
-Straight from the build sessions, so nothing is vapor:
-
-- 🔒 Lock page (iPad parity)
-- 🎨 Notebook recolour + richer notebook/page actions in the long-press bar
-- ↕️ Rearranging notebooks & pages
-
-Got an idea that belongs on this list? [Open an issue](https://github.com/MintOcha/BetterOneNote/issues) — especially with a screenshot from the iPad version.
-
----
 
 ## 🔨 Build from source
 
@@ -224,7 +210,7 @@ Full per-patch details: [`PATCHES.md`](PATCHES.md).
 
 ## 📄 License & disclaimer
 
-GPL-3.0 — see [`LICENSE`](LICENSE). BetterOneNote is a community patch project, **not affiliated with or endorsed by Microsoft**. OneNote and Microsoft are trademarks of the Microsoft group of companies. Use at your own risk; your notebooks, your backup.
+GPL-3.0 — see [`LICENSE`](LICENSE). BetterOneNote is a community patch project, **not affiliated with or endorsed by Microsoft**. OneNote and Microsoft are trademarks of the Microsoft group of companies. Use at your own risk.
 
 <div align="center">
 
