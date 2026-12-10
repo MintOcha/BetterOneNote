@@ -1,3 +1,9 @@
+## [1.1.1](https://github.com/MintOcha/BetterOneNote/compare/v1.1.0...v1.1.1) (2026-12-10)
+
+### 🐛 Bug Fixes
+
+* pen color switching, table header toggle layout, and draw selection clip ([8d361a0](https://github.com/MintOcha/BetterOneNote/commit/8d361a07bacb10ea949b170a356ce75dd6cd8055))
+
 ## [1.1.0](https://github.com/MintOcha/BetterOneNote/compare/v1.0.0...v1.1.0) (2026-12-10)
 
 ### ✨ New Features
