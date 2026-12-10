@@ -175,6 +175,8 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
         this.customToolScroll = new HorizontalScrollView(activity);
         this.customToolScroll.setHorizontalScrollBarEnabled(false);
         this.customToolScroll.setFillViewport(false);
+        this.customToolScroll.setClipChildren(false);
+        this.customToolScroll.setClipToPadding(false);
 
         FrameLayout.LayoutParams customWrapLp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT);
         customWrapLp.gravity = Gravity.CENTER_VERTICAL;
@@ -471,8 +473,7 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
     private void activatePreset(int index) {
         if (index < 0 || index >= presets.size()) return;
         PenPresets.Preset pr = presets.get(index);
-        clickNative(pr.isHighlighter ? "highlighter_1" : "pen_1");
-        toolPillCard.post(() -> BetterPageBridge.applyCustomPenStyle(pr.isHighlighter, pr.argbColor, pr.sizeIdx));
+        BetterPageBridge.applyCustomPenStyle(pr.isHighlighter, pr.argbColor, pr.sizeIdx);
     }
 
     private void rebuildToolRow(boolean animate) {
@@ -485,6 +486,8 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
         LinearLayout row = new LinearLayout(activity);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setClipChildren(false);
+        row.setClipToPadding(false);
 
         if (activeMode == MODE_HOME) {
             addNativeBtn(row, "Font", "button_fontface", "ic_font_style", "Font", true);
@@ -614,7 +617,9 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
                     }
                 });
                 drawPresetBtns.add(b);
-                row.addView(b, new LinearLayout.LayoutParams(dp(38), dp(36)));
+                LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(dp(36), dp(32));
+                dlp.setMargins(dp(2), 0, dp(2), 0);
+                row.addView(b, dlp);
             }
 
             Button addBtn = makeGlassIconBtn("Add pen or highlighter", GlassIcons.Kind.PLUS, 17);
@@ -632,7 +637,7 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
                     }
                 });
             });
-            row.addView(addBtn, new LinearLayout.LayoutParams(dp(34), dp(34)));
+            row.addView(addBtn, new LinearLayout.LayoutParams(dp(34), dp(32)));
 
             addDivider(row);
 
@@ -645,7 +650,9 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
                 clickNative("pen_tools_eraser");
                 refreshDrawSelection();
             });
-            row.addView(eraserBtn, new LinearLayout.LayoutParams(dp(38), dp(36)));
+            LinearLayout.LayoutParams elp = new LinearLayout.LayoutParams(dp(36), dp(32));
+            elp.setMargins(dp(2), 0, dp(2), 0);
+            row.addView(eraserBtn, elp);
 
             lassoBtn = makeColoredDrawBtn("Lasso select", GlassIcons.Kind.LASSO_TOOL, accent);
             lassoBtn.setOnClickListener(v -> {
@@ -653,7 +660,9 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
                 clickNative("pen_tools_lasso");
                 refreshDrawSelection();
             });
-            row.addView(lassoBtn, new LinearLayout.LayoutParams(dp(38), dp(36)));
+            LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(dp(36), dp(32));
+            llp.setMargins(dp(2), 0, dp(2), 0);
+            row.addView(lassoBtn, llp);
 
             shapesBtn = makeColoredDrawBtn("Insert shape", GlassIcons.Kind.SHAPES_TOOL, accent);
             shapesBtn.setOnClickListener(v -> {
@@ -661,7 +670,9 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
                 clickNative("insert_shape_tool");
                 refreshDrawSelection();
             });
-            row.addView(shapesBtn, new LinearLayout.LayoutParams(dp(38), dp(36)));
+            LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(dp(36), dp(32));
+            slp.setMargins(dp(2), 0, dp(2), 0);
+            row.addView(shapesBtn, slp);
 
             refreshDrawSelection();
         } else if (activeMode == MODE_VIEW) {
@@ -752,10 +763,10 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
             gd.setColor(fill);
             gd.setStroke(Math.max(2, dp(2)), ringColor | 0xFF000000);
             b.setBackground(gd);
-            b.setPadding(dp(8), 0, dp(8), 0);
-            b.animate().scaleX(1.10f).scaleY(1.10f).translationY(-dp(2)).alpha(1f).setDuration(110L).start();
+            b.setPadding(dp(7), 0, dp(7), 0);
+            b.animate().scaleX(1.04f).scaleY(1.04f).translationY(0f).alpha(1f).setDuration(110L).start();
         } else {
-            styleFlatRipple(b, Color.TRANSPARENT, fg, 12, dp(8));
+            styleFlatRipple(b, Color.TRANSPARENT, fg, 12, dp(7));
             b.animate().scaleX(1f).scaleY(1f).translationY(0f).alpha(1f).setDuration(110L).start();
         }
     }

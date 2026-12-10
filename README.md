@@ -64,6 +64,8 @@ No floating bottom bar. No duplicate back/forward buttons. No fullscreen mode yo
 
 ### 📊 4. Tables. Finally. Editable on a tablet.
 
+![Table ribbon](assets/screenshots/ribbon-table.jpg)
+
 The phone UI's biggest tablet crime, fixed properly:
 
 - **Insert Table** grid picker: interactive `6×8` drag-to-select, quick presets (`2×2`, `3×3`, `4×4`), Header Row toggle.
@@ -96,8 +98,8 @@ No “BetterOneNote Studio” settings popup in your face either — BetterOneNo
 
 ![Draw pill](assets/screenshots/ribbon-draw.jpg)
 
-- Crisp, **100% opaque** vector pens & highlighters — no more black bitmap boxes, no semi-transparent mush, no offset icons. _(Screenshot above is a v4 capture; pen icons were subsequently rebuilt as opaque vectors in the latest build.)_
-- **Unlimited custom presets**: add your own pen/highlighter (16 colors × 5 native stroke thicknesses), tap to select, tap again to edit, reorder with `←`/`→`, or remove. Persisted on-device.
+- Crisp, **100% opaque** vector pens & highlighters — no more black bitmap boxes, no semi-transparent mush, no clipped selection rings.
+- **Unlimited custom presets**: add your own pen/highlighter (16 colors × 5 native stroke thicknesses), tap to select, tap again to edit, reorder with `←`/`→`, or remove. Persisted on-device, with instant direct native pen-style switching.
 - Official OneNote stroke widths for pens and highlighters, synced to your live pen colors.
 - Eraser, lasso, shapes — a dedicated **Type / Stop** button that exits ink mode, plus auto-exit when you switch back to `Home`/`Insert`/`View`/`Table`. (Trying to draw used to crash the app; that native-handle bug is fixed.)
 - Stylus-only drawing is OneNote's native setting, not a custom override fighting it.
@@ -121,28 +123,33 @@ Ruler, equation editor, ink-to-math — asked about, deliberately benched. This 
 
 Captured live on device on the demo **Test page** (`this page is a test / it has content`) — real study notes are never published; ribbon close-ups in the tour above are cropped to the UI only.
 
-| Home (Bold + Italic active) | Insert Table picker |
+| Table editing (contextual `Table` tab) | Insert Table picker (6×8 + Header row) |
 |---|---|
-| ![Full Home on Test page](assets/screenshots/full-home.jpg) | ![Insert Table grid picker](assets/screenshots/full-picker.jpg) |
-| Draw | Insert |
+| ![Full Table tab](assets/screenshots/full-table.jpg) | ![Insert Table grid picker](assets/screenshots/full-picker.jpg) |
+| Draw (custom opaque pens + multi-color ink) | Insert |
 | ![Full Draw pill](assets/screenshots/full-draw.jpg) | ![Full Insert](assets/screenshots/full-insert.jpg) |
-| View | Home (clean) |
-| ![Full View](assets/screenshots/full-view.jpg) | ![Full Home clean](assets/screenshots/full-home-test.jpg) |
+| Home (live Bold/Italic state) | View |
+| ![Full Home on Test page](assets/screenshots/full-home.jpg) | ![Full View](assets/screenshots/full-view.jpg) |
 
 ---
 
-## ⚖️ Stock Android vs iPad vs BetterOneNote
+## ⚖️ Feature comparison — Stock Android vs iPad vs BetterOneNote
 
-| | Stock OneNote (Android) | OneNote for iPad | BetterOneNote |
+| Feature | Stock OneNote (Android) | OneNote for iPad | BetterOneNote |
 |---|---|---|---|
-| Typing after Enter | `fun` → `unf` | ✅ | ✅ fixed |
-| Tablet ribbon | scaled-up phone UI | ✅ iPadOS pill | ✅ Liquid Glass, docked on top |
-| Edit tables on tablet | ❌ insert-only, no tab | ✅ | ✅ full Table tab |
-| `Ctrl+B/I/U` | ❌ | ✅ | ✅ (+ lists, align, clear) |
-| Custom pens | stock set only | ✅ | ✅ unlimited presets |
-| Non-root re-signed install | n/a | n/a | ✅ sign-in works |
-| In-place upgrades | n/a | n/a | ✅ versionCode normalized |
-| PDF print quality | stock | stock | ✅ up to 2.5× |
+| **Typing after Enter** | ❌ `fun` → `unf` cursor jump | ✅ | ✅ **Fixed** (`OMInputConnection`) |
+| **Tablet ribbon & chrome** | ❌ Scaled-up phone UI | ✅ iPadOS top bar | ✅ **Liquid Glass** top capsule + floating pill |
+| **Table creation** | ⚠️ Fixed 2×2 only | ✅ Grid picker | ✅ **6×8 drag grid**, `2×2`/`3×3`/`4×4` presets, Header row |
+| **Table editing on tablet** | ❌ No Table tab | ✅ | ✅ **Full contextual `Table` tab** (rows, cols, 20-color shading, borders, delete) |
+| **Hardware keyboard shortcuts** | ❌ Disabled | ✅ | ✅ **`Ctrl+B/I/U`**, lists (`Ctrl+.`/`/`/`1`), align (`Ctrl+L/E/R`), strike, clear |
+| **Live formatting state** | ⚠️ Barely visible | ✅ | ✅ **Purple active glow** + live cursor font/highlight color |
+| **Custom pens & highlighters** | ❌ Fixed 4 pens + 2 highlighters | ✅ | ✅ **Unlimited** custom presets (16 colors × 5 widths, reorderable) |
+| **Stylus-only drawing** | ⚠️ Missing on many tablets | ✅ | ✅ Native Settings toggle (finger pans, stylus inks) |
+| **Sync status indicator** | ❌ Buried in menus | ✅ | ✅ **Live toolbar cloud** + tap-to-sync |
+| **Progress dialogs** | ❌ Modal blocking popup | ✅ | ✅ **Non-blocking** floating Liquid Glass pill |
+| **PDF printout sharpness** | ⚠️ Blurry low-res | ⚠️ Stock | ✅ **Up to 2.5×** high-res (memory-capped) |
+| **Non-root re-signed install** | n/a | n/a | ✅ `libplat.so` + MSAL spoof + `sharedUserId` strip |
+| **In-place upgrades** | n/a | n/a | ✅ `versionCode` normalized (no data loss) |
 
 ---
 

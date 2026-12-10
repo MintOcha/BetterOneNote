@@ -254,17 +254,6 @@ private fun BytecodePatchContext.hookPageViewModel() {
         0,
         "invoke-static/range {p0 .. p0}, $BRIDGE_CLASS->onPageViewModelReady(Ljava/lang/Object;)V",
     )
-
-    val hostClass = runCatching {
-        mutableClassDefBy("Lcom/microsoft/office/onenote/ui/canvas/views/ONMAirspacePageHostWindow;")
-    }.getOrNull()
-    val setPenWrapper = hostClass?.methods?.firstOrNull {
-        it.name == "setPenStyle" && it.parameterTypes.size == 1 && it.implementation != null
-    }
-    setPenWrapper?.addInstructions(
-        0,
-        "invoke-static/range {p0 .. p0}, $BRIDGE_CLASS->onPageHostReady(Ljava/lang/Object;)V",
-    )
 }
 
 private fun BytecodePatchContext.hookFormattingCallbacks() {

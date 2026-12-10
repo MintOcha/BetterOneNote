@@ -90,7 +90,7 @@ public final class TablePopups {
 
         final TextView sizeLabel = new TextView(activity);
         sizeLabel.setText("3 × 3");
-        sizeLabel.setTextColor(accent);
+        sizeLabel.setTextColor(dark ? 0xFFC896FF : accent);
         sizeLabel.setTextSize(13f);
         sizeLabel.setTypeface(Typeface.DEFAULT_BOLD);
         headerRow.addView(sizeLabel);
@@ -165,28 +165,36 @@ public final class TablePopups {
         refreshGrid.run();
         root.addView(grid, lp(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, dp(activity, 10)));
 
-        // Quick preset chips: 2x2, 3x3, 4x4 + Header Row toggle
+        // Quick preset chips: 2x2, 3x3, 4x4
         LinearLayout presetRow = new LinearLayout(activity);
         presetRow.setOrientation(LinearLayout.HORIZONTAL);
         presetRow.setGravity(Gravity.CENTER_VERTICAL);
         int[][] presets = {{2, 2}, {3, 3}, {4, 4}};
-        for (int[] p : presets) {
+        for (int i = 0; i < presets.length; i++) {
+            final int[] p = presets[i];
             Button chip = chipButton(activity, p[0] + "×" + p[1], fg, cellIdle, cellBorder);
             chip.setOnClickListener(v -> {
                 selected[0] = p[0];
                 selected[1] = p[1];
                 refreshGrid.run();
             });
-            presetRow.addView(chip, lp(ViewGroup.LayoutParams.WRAP_CONTENT, dp(activity, 30), 0, 0, dp(activity, 6), 0));
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, dp(activity, 32), 1f);
+            if (i < presets.length - 1) clp.rightMargin = dp(activity, 6);
+            presetRow.addView(chip, clp);
         }
-
-        TextView headerLbl = new TextView(activity);
-        headerLbl.setText("Header");
-        headerLbl.setTextColor(sub);
-        headerLbl.setTextSize(12f);
-        presetRow.addView(headerLbl, lp(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, dp(activity, 4), 0, dp(activity, 2), 0));
-        presetRow.addView(headerSwitch);
         root.addView(presetRow, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, dp(activity, 10)));
+
+        // Dedicated Header Row toggle so the switch is never squeezed
+        LinearLayout headerToggleRow = new LinearLayout(activity);
+        headerToggleRow.setOrientation(LinearLayout.HORIZONTAL);
+        headerToggleRow.setGravity(Gravity.CENTER_VERTICAL);
+        TextView headerLbl = new TextView(activity);
+        headerLbl.setText("Header row");
+        headerLbl.setTextColor(fg);
+        headerLbl.setTextSize(13f);
+        headerToggleRow.addView(headerLbl, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        headerToggleRow.addView(headerSwitch, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        root.addView(headerToggleRow, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, dp(activity, 2), 0, 0, dp(activity, 10)));
 
         // Action row: "Edit Table" + Primary "Insert R×C" button
         LinearLayout actions = new LinearLayout(activity);

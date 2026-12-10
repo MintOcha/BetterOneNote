@@ -47,7 +47,6 @@ public final class BetterPageBridge {
     }
 
     private static volatile WeakReference<Object> activePageViewModel = new WeakReference<>(null);
-    private static volatile WeakReference<Object> activePageHost = new WeakReference<>(null);
     private static volatile WeakReference<InputConnection> activeInputConnection = new WeakReference<>(null);
 
     private static volatile boolean inTable = false;
@@ -101,13 +100,6 @@ public final class BetterPageBridge {
     public static void onPageViewModelReady(Object pageViewModel) {
         if (pageViewModel != null) {
             activePageViewModel = new WeakReference<>(pageViewModel);
-        }
-    }
-
-    // Hooked from ONMAirspacePageHostWindow.setPenStyle(...)
-    public static void onPageHostReady(Object pageHostWindow) {
-        if (pageHostWindow != null) {
-            activePageHost = new WeakReference<>(pageHostWindow);
         }
     }
 
@@ -200,14 +192,32 @@ public final class BetterPageBridge {
     private static final float[] HL_WIDTHS = {5.6692915f, 11.338583f, 14.173228f, 19.84252f, 28.346457f};
     private static final float[] HL_HEIGHTS = {1.1055118f, 1.984252f, 2.777953f, 3.8834646f, 5.555906f};
 
+    @SuppressWarnings({"unchecked", "rawtypes"})
     public static boolean applyCustomPenStyle(boolean isHighlighter, int argbColor, int sizeIdx) {
-        Object host = activePageHost.get();
-        if (host == null) return false;
-        if (host instanceof View && !((View) host).isAttachedToWindow()) return false;
+        Object vm = activePageViewModel.get();
         int idx = Math.max(0, Math.min(4, sizeIdx));
         try {
-            // Public IContextMenuHost interface method ONMAirspacePageHostWindow.getCanvasObjectHandle() -> CanvasHost.a()
-            Method getHandle = host.getClass().getMethod("getCanvasObjectHandle");
+            ClassLoader cl = vm != null ? vm.getClass().getClassLoader() : BetterPageBridge.class.getClassLoader();
+            Class<?> hostCls = Class.forName("com.microsoft.office.onenote.ui.canvas.views.ONMAirspacePageHostWindow", false, cl);
+            Object host = hostCls.getMethod("getActiveCanvasView").invoke(null);
+            if (host == null) return false;
+            if (host instanceof View && !((View) host).isAttachedToWindow()) return false;
+
+            // Ensure ink mode and stylus input tool are active without clicking native pen_1
+            // (which opens OneNote's native customize popup when pen_1 is already selected).
+            if (vm != null) {
+                try {
+                    Class<?> toolEnum = Class.forName("com.microsoft.office.onenote.ui.canvas.widgets.IONMInkToolbarHandler$InputToolType", false, cl);
+                    Object stylus = Enum.valueOf((Class<Enum>) toolEnum, "stylus");
+                    vm.getClass().getMethod("enterInkMode").invoke(vm);
+                    vm.getClass().getMethod("setInputToolType", toolEnum).invoke(vm, stylus);
+                    hostCls.getMethod("setUIInkInputToolType", toolEnum).invoke(host, stylus);
+                } catch (Throwable t) {
+                    Log.w(TAG, "applyCustomPenStyle tool switch failed", t);
+                }
+            }
+
+            Method getHandle = hostCls.getMethod("getCanvasObjectHandle");
             Object handleObj = getHandle.invoke(host);
             long handle = handleObj instanceof Long ? (Long) handleObj : 0L;
             if (handle == 0L) return false;
@@ -219,7 +229,7 @@ public final class BetterPageBridge {
             float w = isHighlighter ? HL_WIDTHS[idx] : PEN_WIDTHS[idx];
             float h = isHighlighter ? HL_HEIGHTS[idx] : PEN_WIDTHS[idx];
 
-            Method nativeSet = host.getClass().getDeclaredMethod("setPenStyle", long.class, int.class, float.class, float.class);
+            Method nativeSet = hostCls.getDeclaredMethod("setPenStyle", long.class, int.class, float.class, float.class);
             nativeSet.setAccessible(true);
             nativeSet.invoke(host, handle, nativeColor, w, h);
             return true;

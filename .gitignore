@@ -137,6 +137,7 @@ local.properties
 apks/
 ref/
 work/
+.kotlin/
 *.apk
 *.apkm
 *.keystore
