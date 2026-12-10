@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-10T10:10:01",
-  "description": "## [1.1.0](https://github.com/MintOcha/BetterOneNote/compare/v1.0.0...v1.1.0) (2026-12-10)\n\n### ✨ New Features\n\n* BetterOneNote Tablet Studio unified bundle ([7a60d2b](https://github.com/MintOcha/BetterOneNote/commit/7a60d2b3852fd7d12e5b56a979efd5e7429b679a))\n\n### 🐛 Bug Fixes\n\n* make gradlew executable for semantic-release ([102cb8d](https://github.com/MintOcha/BetterOneNote/commit/102cb8d206342f441e5b8c7d8441c53a631d98e5))",
-  "download_url": "https://github.com/MintOcha/BetterOneNote/releases/download/v1.1.0/patches-1.1.0.mpp",
+  "created_at": "2026-12-10T10:26:15",
+  "description": "## [1.1.1](https://github.com/MintOcha/BetterOneNote/compare/v1.1.0...v1.1.1) (2026-12-10)\n\n### 🐛 Bug Fixes\n\n* pen color switching, table header toggle layout, and draw selection clip ([8d361a0](https://github.com/MintOcha/BetterOneNote/commit/8d361a07bacb10ea949b170a356ce75dd6cd8055))",
+  "download_url": "https://github.com/MintOcha/BetterOneNote/releases/download/v1.1.1/patches-1.1.1.mpp",
   "signature_download_url": "",
-  "version": "1.1.0"
+  "version": "1.1.1"
 }
