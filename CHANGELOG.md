@@ -1,3 +1,9 @@
+## [1.2.1](https://github.com/MintOcha/BetterOneNote/compare/v1.2.0...v1.2.1) (2026-12-10)
+
+### 🐛 Bug Fixes
+
+* mark sync pending immediately on any text, ink, or ribbon edit ([3184c33](https://github.com/MintOcha/BetterOneNote/commit/3184c33caaff0aa3e5805d80ff81c0466e2620bf))
+
 ## [1.2.0](https://github.com/MintOcha/BetterOneNote/compare/v1.1.1...v1.2.0) (2026-12-10)
 
 ### ✨ New Features
