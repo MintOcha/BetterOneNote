@@ -1,3 +1,9 @@
+## [1.3.1](https://github.com/MintOcha/BetterOneNote/compare/v1.3.0...v1.3.1) (2026-12-10)
+
+### 🐛 Bug Fixes
+
+* open Font/Styles when native buttons are disabled, guard new-page crash ([16c3cb3](https://github.com/MintOcha/BetterOneNote/commit/16c3cb3e1aed1c591b5e5163a3a7b4be7a0f1d96))
+
 ## [1.3.0](https://github.com/MintOcha/BetterOneNote/compare/v1.2.1...v1.3.0) (2026-12-10)
 
 ### ✨ New Features
