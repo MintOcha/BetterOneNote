@@ -1,0 +1,486 @@
+package dev.betteronenote.extension;
+
+import android.os.Handler;
+import android.os.Looper;
+import android.util.Log;
+import android.view.KeyEvent;
+import android.view.View;
+import android.view.inputmethod.InputConnection;
+import java.lang.ref.WeakReference;
+import java.lang.reflect.Method;
+import java.text.DateFormat;
+import java.util.Date;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+@SuppressWarnings("unused")
+public final class BetterPageBridge {
+    private static final String TAG = "BetterOneNote";
+    private static final Handler MAIN = new Handler(Looper.getMainLooper());
+
+    // ONMTextFormatProperties formatFlags constants
+    public static final int FMT_BOLD = 1;
+    public static final int FMT_ITALIC = 2;
+    public static final int FMT_UNDERLINE = 4;
+    public static final int FMT_STRIKETHROUGH = 8;
+    public static final int FMT_LEFT = 32;
+    public static final int FMT_CENTER = 64;
+    public static final int FMT_RIGHT = 128;
+    public static final int FMT_SUBSCRIPT = 256;
+    public static final int FMT_SUPERSCRIPT = 512;
+    public static final int FMT_BULLET_LIST = 1024;
+    public static final int FMT_NUMBER_LIST = 2048;
+
+    // Live sync state
+    public static final int SYNC_OK = 0;
+    public static final int SYNC_ACTIVE = 1;
+    public static final int SYNC_ERROR = 2;
+
+    // OneNote native "no shading" color (inverted alpha 0xFF = transparent)
+    public static final int NATIVE_NO_COLOR = 0xFF000000;
+
+    public interface FormatListener {
+        void onFormatStateChanged(boolean inTable, boolean tableBordersVisible, int tableCellArgb, int textFormatFlags);
+    }
+
+    public interface SyncListener {
+        void onSyncStateChanged(int syncState);
+    }
+
+    private static volatile WeakReference<Object> activePageViewModel = new WeakReference<>(null);
+    private static volatile WeakReference<Object> activePageHost = new WeakReference<>(null);
+    private static volatile WeakReference<InputConnection> activeInputConnection = new WeakReference<>(null);
+
+    private static volatile boolean inTable = false;
+    private static volatile boolean tableBordersVisible = true;
+    private static volatile int tableCellArgb = 0; // 0 = no fill
+    private static volatile int textFormatFlags = 0;
+    private static volatile int fontColorArgb = 0; // 0 = automatic
+    private static volatile int highlightColorArgb = 0; // 0 = none
+    private static volatile int syncState = SYNC_OK;
+
+    private static final CopyOnWriteArrayList<FormatListener> listeners = new CopyOnWriteArrayList<>();
+    private static final CopyOnWriteArrayList<SyncListener> syncListeners = new CopyOnWriteArrayList<>();
+
+    private static final Runnable SYNC_FALLBACK_COMPLETE = () -> {
+        if (syncState == SYNC_ACTIVE) {
+            setSyncState(SYNC_OK);
+        }
+    };
+
+    private BetterPageBridge() {}
+
+    public static void addListener(FormatListener listener) {
+        if (listener != null) listeners.addIfAbsent(listener);
+    }
+
+    public static void removeListener(FormatListener listener) {
+        listeners.remove(listener);
+    }
+
+    public static void addSyncListener(SyncListener listener) {
+        if (listener != null) syncListeners.addIfAbsent(listener);
+    }
+
+    public static void removeSyncListener(SyncListener listener) {
+        syncListeners.remove(listener);
+    }
+
+    public static boolean isInTable() { return inTable; }
+    public static boolean isTableBordersVisible() { return tableBordersVisible; }
+    public static int getTableCellArgb() { return tableCellArgb; }
+    public static int getTextFormatFlags() { return textFormatFlags; }
+    public static int getFontColorArgb() { return fontColorArgb; }
+    public static int getHighlightColorArgb() { return highlightColorArgb; }
+    public static int getSyncState() { return syncState; }
+
+    public static boolean hasPageViewModel() {
+        return activePageViewModel.get() != null;
+    }
+
+    // Hooked from ONMPageViewModel.setAppModel(long, long)
+    public static void onPageViewModelReady(Object pageViewModel) {
+        if (pageViewModel != null) {
+            activePageViewModel = new WeakReference<>(pageViewModel);
+        }
+    }
+
+    // Hooked from ONMAirspacePageHostWindow.setPenStyle(...)
+    public static void onPageHostReady(Object pageHostWindow) {
+        if (pageHostWindow != null) {
+            activePageHost = new WeakReference<>(pageHostWindow);
+        }
+    }
+
+    // Hooked from ONMUIAppModelHost.onNotebookSyncStarted / onNotebookSyncCompleted / onSyncErrorDataAvailable
+    public static void onSyncStarted() {
+        MAIN.removeCallbacks(SYNC_FALLBACK_COMPLETE);
+        setSyncState(SYNC_ACTIVE);
+    }
+
+    public static void onSyncCompleted() {
+        MAIN.removeCallbacks(SYNC_FALLBACK_COMPLETE);
+        setSyncState(SYNC_OK);
+    }
+
+    public static void onSyncError() {
+        MAIN.removeCallbacks(SYNC_FALLBACK_COMPLETE);
+        setSyncState(SYNC_ERROR);
+    }
+
+    private static void setSyncState(int next) {
+        if (syncState == next) return;
+        syncState = next;
+        MAIN.post(() -> {
+            for (SyncListener l : syncListeners) {
+                try {
+                    l.onSyncStateChanged(next);
+                } catch (Throwable ignored) {}
+            }
+        });
+    }
+
+    // Hooked at start of ONMAirspacePageHostWindow's pre-IME shortcut handler (r(KeyEvent))
+    public static boolean handleKeyboardShortcut(KeyEvent event) {
+        if (event == null || !event.isCtrlPressed() || event.isAltPressed()) return false;
+        int code = event.getKeyCode();
+        boolean shift = event.isShiftPressed();
+        int action = event.getAction();
+        boolean fire = (action == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0);
+        boolean consume = (action == KeyEvent.ACTION_DOWN || action == KeyEvent.ACTION_UP);
+        if (!consume) return false;
+
+        if (!shift) {
+            switch (code) {
+                case KeyEvent.KEYCODE_B:
+                    if (fire) toggleBold();
+                    return true;
+                case KeyEvent.KEYCODE_I:
+                    if (fire) toggleItalic();
+                    return true;
+                case KeyEvent.KEYCODE_U:
+                    if (fire) toggleUnderline();
+                    return true;
+                case KeyEvent.KEYCODE_PERIOD:
+                    if (fire) toggleBulletedList();
+                    return true;
+                case KeyEvent.KEYCODE_SLASH:
+                    if (fire) toggleNumberedList();
+                    return true;
+                case KeyEvent.KEYCODE_1:
+                    if (fire) toggleTodoList();
+                    return true;
+                case KeyEvent.KEYCODE_L:
+                    if (fire) alignLeft();
+                    return true;
+                case KeyEvent.KEYCODE_E:
+                    if (fire) alignCenter();
+                    return true;
+                case KeyEvent.KEYCODE_R:
+                    if (fire) alignRight();
+                    return true;
+                default:
+                    return false;
+            }
+        } else {
+            switch (code) {
+                case KeyEvent.KEYCODE_X:
+                    if (fire) toggleStrikethrough();
+                    return true;
+                case KeyEvent.KEYCODE_N:
+                    if (fire) clearFormatting();
+                    return true;
+                default:
+                    return false;
+            }
+        }
+    }
+
+    // Official OneNote stroke widths from ONMInkToolbarModern (c0, e0, f0)
+    private static final float[] PEN_WIDTHS = {0.70866144f, 1.4173229f, 2.8346457f, 5.6692915f, 9.92126f};
+    private static final float[] HL_WIDTHS = {5.6692915f, 11.338583f, 14.173228f, 19.84252f, 28.346457f};
+    private static final float[] HL_HEIGHTS = {1.1055118f, 1.984252f, 2.777953f, 3.8834646f, 5.555906f};
+
+    public static boolean applyCustomPenStyle(boolean isHighlighter, int argbColor, int sizeIdx) {
+        Object host = activePageHost.get();
+        if (host == null) return false;
+        if (host instanceof View && !((View) host).isAttachedToWindow()) return false;
+        int idx = Math.max(0, Math.min(4, sizeIdx));
+        try {
+            // Public IContextMenuHost interface method ONMAirspacePageHostWindow.getCanvasObjectHandle() -> CanvasHost.a()
+            Method getHandle = host.getClass().getMethod("getCanvasObjectHandle");
+            Object handleObj = getHandle.invoke(host);
+            long handle = handleObj instanceof Long ? (Long) handleObj : 0L;
+            if (handle == 0L) return false;
+
+            int nativeColor = androidArgbToNative(argbColor);
+            if (isHighlighter) {
+                nativeColor = (nativeColor & 0x00FFFFFF) | 0x80000000;
+            }
+            float w = isHighlighter ? HL_WIDTHS[idx] : PEN_WIDTHS[idx];
+            float h = isHighlighter ? HL_HEIGHTS[idx] : PEN_WIDTHS[idx];
+
+            Method nativeSet = host.getClass().getDeclaredMethod("setPenStyle", long.class, int.class, float.class, float.class);
+            nativeSet.setAccessible(true);
+            nativeSet.invoke(host, handle, nativeColor, w, h);
+            return true;
+        } catch (Throwable t) {
+            Log.w(TAG, "applyCustomPenStyle failed", t);
+            return false;
+        }
+    }
+
+    // Hooked from OMInputConnection.sendKeyEvent(...)
+    public static void onInputConnectionActive(InputConnection ic) {
+        if (ic != null) {
+            activeInputConnection = new WeakReference<>(ic);
+        }
+    }
+
+    // Hooked from ONMPageViewCallbacks.onFormattingChanged(ONMFormatProperties)
+    public static void onFormattingChanged(Object formatProperties) {
+        if (formatProperties == null) return;
+        try {
+            int flags = invokeInt(formatProperties, "getFormatTypeFlags", 0);
+            Object textProps = invokeObj(formatProperties, "getTextFormatProperties");
+            Object tableProps = invokeObj(formatProperties, "getTableFormatProperties");
+
+            int tFlags = textProps != null ? invokeInt(textProps, "getFormatFlags", 0) : 0;
+            if (textProps != null) {
+                fontColorArgb = nativeToAndroidArgb(invokeInt(textProps, "getFontColor", NATIVE_NO_COLOR));
+                highlightColorArgb = nativeToAndroidArgb(invokeInt(textProps, "getHighlightColor", NATIVE_NO_COLOR));
+            }
+            // Native JNI may pass a non-null default ONMTableFormatProperties even outside tables;
+            // OneNote's own presenter strictly checks the FORMATTYPE_TABLE (0x1) bit.
+            boolean tableActive = (flags & 1) != 0;
+            boolean borders = true;
+            int cellArgb = 0;
+            if (tableActive && tableProps != null) {
+                borders = invokeBool(tableProps, "getTableBorderVisibility", true);
+                int nativeColor = invokeInt(tableProps, "getTableCellColor", NATIVE_NO_COLOR);
+                cellArgb = nativeToAndroidArgb(nativeColor);
+            }
+
+            inTable = tableActive;
+            tableBordersVisible = borders;
+            tableCellArgb = cellArgb;
+            textFormatFlags = tFlags;
+            notifyListeners();
+        } catch (Throwable t) {
+            Log.w(TAG, "onFormattingChanged failed", t);
+        }
+    }
+
+    // Hooked from ONMPageViewCallbacks.onTextFormattingChanged(String, String, int, int, int, int)
+    public static void onTextFormattingFlags(int flags, int nativeFontColor, int nativeHighlightColor) {
+        textFormatFlags = flags;
+        fontColorArgb = nativeToAndroidArgb(nativeFontColor);
+        highlightColorArgb = nativeToAndroidArgb(nativeHighlightColor);
+        notifyListeners();
+    }
+
+    // Hooked from ONMCanvasFragment text formatting fallback (ONMTextFormatProperties)
+    public static void onTextFormattingChanged(Object textProps) {
+        if (textProps == null) return;
+        try {
+            textFormatFlags = invokeInt(textProps, "getFormatFlags", 0);
+            fontColorArgb = nativeToAndroidArgb(invokeInt(textProps, "getFontColor", NATIVE_NO_COLOR));
+            highlightColorArgb = nativeToAndroidArgb(invokeInt(textProps, "getHighlightColor", NATIVE_NO_COLOR));
+            notifyListeners();
+        } catch (Throwable ignored) {}
+    }
+
+    private static void notifyListeners() {
+        final boolean t = inTable;
+        final boolean b = tableBordersVisible;
+        final int c = tableCellArgb;
+        final int f = textFormatFlags;
+        MAIN.post(() -> {
+            for (FormatListener l : listeners) {
+                try {
+                    l.onFormatStateChanged(t, b, c, f);
+                } catch (Throwable ignored) {}
+            }
+        });
+    }
+
+    // --- Color conversion matching com.microsoft.office.onenote.ui.utils.r ---
+    // OneNote native COLORREF uses inverted alpha (0x00 = opaque, 0xFF = transparent) and BGR order.
+    public static int androidArgbToNative(int argb) {
+        if (argb == 0) return NATIVE_NO_COLOR;
+        int a = (argb >>> 24) & 0xFF;
+        int r = (argb >>> 16) & 0xFF;
+        int g = (argb >>> 8) & 0xFF;
+        int b = argb & 0xFF;
+        int invA = 255 - a;
+        return (invA << 24) | (b << 16) | (g << 8) | r;
+    }
+
+    public static int nativeToAndroidArgb(int nativeColor) {
+        if (nativeColor == NATIVE_NO_COLOR) return 0;
+        int invA = (nativeColor >>> 24) & 0xFF;
+        int a = 255 - invA;
+        if (a <= 0) return 0;
+        int b = (nativeColor >>> 16) & 0xFF;
+        int g = (nativeColor >>> 8) & 0xFF;
+        int r = nativeColor & 0xFF;
+        return (a << 24) | (r << 16) | (g << 8) | b;
+    }
+
+    // --- Table Operations ---
+    public static boolean insertTable(int rows, int cols, boolean hasHeader) {
+        Object vm = activePageViewModel.get();
+        if (vm == null) return false;
+        try {
+            Method m = vm.getClass().getMethod("insertTable", int.class, int.class, boolean.class);
+            m.invoke(vm, rows, cols, hasHeader);
+            inTable = true;
+            tableBordersVisible = true;
+            notifyListeners();
+            return true;
+        } catch (Throwable t) {
+            Log.w(TAG, "insertTable failed", t);
+            return false;
+        }
+    }
+
+    public static void insertRowAbove() { callVoid("insertTableRowAbove"); }
+    public static void insertRowBelow() { callVoid("insertTableRowBelow"); }
+    public static void insertColLeft() { callVoid("insertTableColumnLeft"); }
+    public static void insertColRight() { callVoid("insertTableColumnRight"); }
+    public static void deleteRows() { callVoid("deleteTableRows"); }
+    public static void deleteCols() { callVoid("deleteTableColumns"); }
+
+    public static void deleteTable() {
+        callVoid("deleteTable");
+        inTable = false;
+        notifyListeners();
+    }
+
+    public static void setTableCellShadingArgb(int androidArgb) {
+        int nativeColor = androidArgbToNative(androidArgb);
+        Object vm = activePageViewModel.get();
+        if (vm == null) return;
+        try {
+            Method m = vm.getClass().getMethod("setTableCellShadingColor", int.class);
+            m.invoke(vm, nativeColor);
+            tableCellArgb = androidArgb;
+            notifyListeners();
+        } catch (Throwable t) {
+            Log.w(TAG, "setTableCellShadingColor failed", t);
+        }
+    }
+
+    public static void toggleTableBorders() {
+        callVoid("toggleShowHideTableBorders");
+        tableBordersVisible = !tableBordersVisible;
+        notifyListeners();
+    }
+
+    // --- Text & Paragraph Operations ---
+    public static void toggleBold() {
+        callVoid("toggleBold");
+        textFormatFlags ^= FMT_BOLD;
+        notifyListeners();
+    }
+
+    public static void toggleItalic() {
+        callVoid("toggleItalic");
+        textFormatFlags ^= FMT_ITALIC;
+        notifyListeners();
+    }
+
+    public static void toggleUnderline() {
+        callVoid("toggleUnderline");
+        textFormatFlags ^= FMT_UNDERLINE;
+        notifyListeners();
+    }
+
+    public static void toggleStrikethrough() {
+        callVoid("toggleStrikethrough");
+        textFormatFlags ^= FMT_STRIKETHROUGH;
+        notifyListeners();
+    }
+
+    public static void toggleSubscript() { callVoid("toggleSubscript"); }
+    public static void toggleSuperscript() { callVoid("toggleSuperscript"); }
+    public static void clearFormatting() { callVoid("clearFormatting"); }
+    public static void alignLeft() { callVoid("alignLeft"); }
+    public static void alignCenter() { callVoid("alignCenter"); }
+    public static void alignRight() { callVoid("alignRight"); }
+    public static void increaseIndent() { callVoid("increaseIndent"); }
+    public static void decreaseIndent() { callVoid("decreaseIndent"); }
+    public static void toggleBulletedList() { callVoid("toggleBulletedList"); }
+    public static void toggleNumberedList() { callVoid("toggleNumberedList"); }
+    public static void toggleTodoList() { callVoid("toggleTodoList"); }
+
+    // --- View & Page Operations ---
+    public static void zoomIn() { callVoid("zoomIn"); }
+    public static void zoomOut() { callVoid("zoomOut"); }
+    public static void zoomToNormal() { callVoid("zoomToNormal"); }
+    public static void enterInkMode() { callVoid("enterInkMode"); }
+    public static void exitInkMode() { callVoid("exitInkMode"); }
+    public static void sharePageAsPlainText() { callVoid("sharePageAsPlainText"); }
+
+    public static void newPage() {
+        Object vm = activePageViewModel.get();
+        if (vm == null) return;
+        try {
+            Method m = vm.getClass().getMethod("newPage", boolean.class);
+            m.invoke(vm, false);
+        } catch (Throwable t) {
+            Log.w(TAG, "newPage failed", t);
+        }
+    }
+
+    public static void triggerManualSync() {
+        setSyncState(SYNC_ACTIVE);
+        MAIN.removeCallbacks(SYNC_FALLBACK_COMPLETE);
+        MAIN.postDelayed(SYNC_FALLBACK_COMPLETE, 3500L);
+        callVoid("triggerManualSync");
+    }
+
+    public static boolean insertDateTime() {
+        InputConnection ic = activeInputConnection.get();
+        if (ic == null) return false;
+        try {
+            String formatted = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(new Date());
+            return ic.commitText(formatted + " ", 1);
+        } catch (Throwable t) {
+            Log.w(TAG, "insertDateTime failed", t);
+            return false;
+        }
+    }
+
+    private static void callVoid(String methodName) {
+        Object vm = activePageViewModel.get();
+        if (vm == null) return;
+        try {
+            Method m = vm.getClass().getMethod(methodName);
+            m.invoke(vm);
+        } catch (Throwable t) {
+            Log.w(TAG, methodName + " failed", t);
+        }
+    }
+
+    private static Object invokeObj(Object target, String name) throws Exception {
+        return target.getClass().getMethod(name).invoke(target);
+    }
+
+    private static int invokeInt(Object target, String name, int fallback) {
+        try {
+            Object v = target.getClass().getMethod(name).invoke(target);
+            return v instanceof Integer ? (Integer) v : fallback;
+        } catch (Throwable t) {
+            return fallback;
+        }
+    }
+
+    private static boolean invokeBool(Object target, String name, boolean fallback) {
+        try {
+            Object v = target.getClass().getMethod(name).invoke(target);
+            return v instanceof Boolean ? (Boolean) v : fallback;
+        } catch (Throwable t) {
+            return fallback;
+        }
+    }
+}

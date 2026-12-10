@@ -3,18 +3,13 @@ package dev.betteronenote.patches
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.fingerprint
-import app.morphe.patcher.patch.AppTarget
 import app.morphe.patcher.patch.BytecodePatchContext
-import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
-import app.morphe.patcher.patch.resourcePatch
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
-
-private const val MSAL_SPOOF_CLASS = "Ldev/betteronenote/extension/MsalSignatureSpoof;"
 
 private val sendKeyEventFingerprint = fingerprint {
     returns("Z")
@@ -30,56 +25,18 @@ private val playbackLineSplitFingerprint = fingerprint {
     )
 }
 
-private val msalSha1SignatureFingerprint = fingerprint {
-    returns("Ljava/lang/String;")
-    parameters("Ljava/lang/String;")
-    custom { method, classDef ->
-        method.name == "getSha1SignatureForPackage" &&
-            classDef.type == "Lcom/microsoft/identity/common/internal/broker/PackageHelper;"
-    }
-}
-
-private val msalSha512SignatureFingerprint = fingerprint {
-    returns("Ljava/lang/String;")
-    parameters("Ljava/lang/String;")
-    custom { method, classDef ->
-        method.name == "getSha512SignatureForPackage" &&
-            classDef.type == "Lcom/microsoft/identity/common/internal/broker/PackageHelper;"
-    }
-}
-
-private val removeSharedUserIdPatch = resourcePatch {
-    execute {
-        document("AndroidManifest.xml").use { doc ->
-            doc.documentElement.removeAttribute("android:sharedUserId")
-        }
-    }
-}
-
 @Suppress("unused")
 val fixCursorJumpPatch = bytecodePatch(
     name = "Fix typing cursor jump",
     description = "Fixes the cursor jumping to the left of the first typed character after pressing Enter on Android keyboards (e.g. 'fun' becoming 'unf').",
 ) {
-    compatibleWith(
-        Compatibility(
-            packageName = "com.microsoft.office.onenote",
-            name = "Microsoft OneNote",
-            appIconColor = 0x7719AA,
-            targets = listOf(
-                AppTarget(version = "16.0.19725.20156"),
-                AppTarget(version = "16.0.20625.20070"),
-                AppTarget(version = null, isExperimental = true),
-            ),
-        ),
-    )
-    dependsOn(removeSharedUserIdPatch)
+    compatibleWith(ONENOTE_COMPATIBILITY)
+    dependsOn(nonRootSignaturePatch)
     extendWith("extensions/extension.mpe")
 
     execute {
         fixEnterKeyResetInput()
         fixLineSplitCursorReset()
-        spoofMsalSignatures()
     }
 }
 
@@ -105,6 +62,12 @@ private fun BytecodePatchContext.fixEnterKeyResetInput() {
     // of Enter (keyCode 66). ACTION_UP does not trigger a native setWorkArea callback, leaving
     // WorkArea.mWorkAreaOffset == -1 so the 2nd typed char inserted at -1 + 1 = 0 (left of 1st char).
     method.replaceInstruction(resetLogIndex, "return v$returnReg")
+
+    // Record active InputConnection so the Insert Date/Time ribbon action can commit text at cursor.
+    method.addInstructions(
+        0,
+        "invoke-static/range {p0 .. p0}, Ldev/betteronenote/extension/BetterPageBridge;->onInputConnectionActive(Landroid/view/inputmethod/InputConnection;)V",
+    )
 }
 
 private fun BytecodePatchContext.fixLineSplitCursorReset() {
@@ -129,29 +92,4 @@ private fun BytecodePatchContext.fixLineSplitCursorReset() {
     }
 
     throw PatchException("Could not locate Gboard line-split cursor reset sequence")
-}
-
-private fun BytecodePatchContext.spoofMsalSignatures() {
-    msalSha1SignatureFingerprint.methodOrNull?.addInstructions(
-        0,
-        """
-            invoke-static/range {p1 .. p1}, $MSAL_SPOOF_CLASS->sha1ForPackage(Ljava/lang/String;)Ljava/lang/String;
-            move-result-object v0
-            if-eqz v0, :keep_orig_sha1
-            return-object v0
-            :keep_orig_sha1
-            nop
-        """.trimIndent(),
-    )
-    msalSha512SignatureFingerprint.methodOrNull?.addInstructions(
-        0,
-        """
-            invoke-static/range {p1 .. p1}, $MSAL_SPOOF_CLASS->sha512ForPackage(Ljava/lang/String;)Ljava/lang/String;
-            move-result-object v0
-            if-eqz v0, :keep_orig_sha512
-            return-object v0
-            :keep_orig_sha512
-            nop
-        """.trimIndent(),
-    )
 }
