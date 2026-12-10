@@ -24,65 +24,57 @@
 
 </div>
 
-![BetterOneNote full screen — Liquid Glass ribbon, placeholder demo page](assets/screenshots/full-home.jpg)
+![BetterOneNote on device — Test page, Bold and Italic active](assets/screenshots/full-home.jpg)
 
-> Stock OneNote on Android is a scaled-up phone app with a typing bug that eats your first letter.
-> BetterOneNote fixes the bug, docks an iPadOS-style Liquid Glass ribbon on top, makes tables actually editable on a tablet, and signs in like stock — no root, no extra bundles, one install.
+> ok so stock OneNote on Android is basically the phone app stretched onto a tablet, plus a typing bug that eats your first letter after you hit Enter. this fixes that, puts the ribbon on top like iPad OneNote, makes tables actually usable, and still signs in like normal. no root, no stacking other people's bundles, just one install.
 
 ---
 
-## 🏆 The showoff tour
+## the stuff it fixes / adds
 
-### ⌨️ 1. The newline glitch is dead — `fun` stays `fun`
+### that newline bug where `fun` becomes `unf`
 
-The bug: hit **Enter**, start typing, and the cursor jumps *left of your first character* — `fun` becomes `unf`.
+you know the one. you hit Enter, start a new line, type `fun`, and it comes out `unf` because the cursor jumps back to the start.
 
-- Root cause found in `OMInputConnection.sendKeyEvent`: Enter (`ACTION_UP`) called `WorkArea.resetInput()`, resetting the input connection mid-keystroke.
-- The legacy Gboard v6+ line-split cursor reset to offset `0` is neutralized too.
-- Result: the first letter you type on a new line is the first letter that shows up. Every time.
+turns out `OMInputConnection.sendKeyEvent` was calling `WorkArea.resetInput()` on Enter, which resets the whole input connection mid-keystroke. there's also an old Gboard v6+ thing that resets the cursor to offset 0 on line splits. both are neutralized now, so the first letter you type on a new line actually stays first.
 
-### 🔓 2. Non-root. Native. Standalone. Upgradable.
+### it runs re-signed, no root
 
-Re-signed Morphe builds used to die at Microsoft's anti-tamper check and at sign-in. Not anymore:
+patched apps usually die twice: once at OneNote's native anti-tamper check, and again at Microsoft sign-in because the signature changed. both handled:
 
-- `libplat.so` anti-tamper signature wiper patched for **arm64-v8a, armeabi-v7a, x86_64**.
-- `android:sharedUserId` stripped — no more `INSTALL_FAILED_SHARED_USER_INCOMPATIBLE` with other Microsoft apps installed.
-- MSAL/MAM signing certificates spoofed to stock Microsoft SHA-1/SHA-512 — sign-in works re-signed, no `AADSTS50011`, broker settings pinned (`getSkipBroker`/`getUseBroker`).
-- Standalone `16.0.20625.*` `versionCode` normalized for **in-place upgrades without data loss**.
-- No root. No stacking someone else's bundle. One `.mpp`, done.
+- `libplat.so` anti-tamper patched (arm64-v8a, armeabi-v7a, x86_64)
+- `android:sharedUserId` stripped, so it doesn't clash with your other Microsoft apps
+- MSAL gets the stock Microsoft SHA-1/SHA-512 hashes spoofed back, so sign-in just works — no more `AADSTS50011`
+- versionCode is normalized so later builds update in place instead of nuking your data
 
-### 🍎 3. Liquid Glass ribbon, docked on top — where it belongs
+### the ribbon, on top, like it's supposed to be
 
-No floating bottom bar. No duplicate back/forward buttons. No fullscreen mode you never asked for.
+the first version of this had a floating bar at the bottom and it was awful. gone.
 
-- Reuses OneNote's **existing top `Toolbar`** — the segmented capsule (`Home` · `Insert` · `Draw` · `View`, plus contextual `Table` and collapse chevron) lives there now, iPad-style.
-- One constant-height Liquid Glass tool pill right below it. No solid gutter bar, no height jumps when you switch tabs.
-- Native back/forward, search, undo/redo stay exactly where OneNote put them; the sync indicator slots in beside them (see #7).
-- Frosted restyle reaches the chrome around the page: status bar, AppBar, sidebars, native dropdown popups and dialogs — plus a floating Liquid Glass hamburger drawer that declutters the Microsoft feedback nags, and a **non-blocking progress pill** replacing the modal "Opening notebook…" dialog, so a popup never freezes your other actions.
+now it reuses OneNote's own top toolbar: Home / Insert / Draw / View (and a Table tab when you're in a table) in a little glass capsule, with the actual tools in a pill right underneath. it doesn't resize every time you switch tabs, it doesn't duplicate the back/forward buttons, and there's no fullscreen mode nobody asked for.
+
+the frosted look carries over to the sidebars, popups and dialogs too, the hamburger drawer is a floating glass thing instead of that dull native menu with the feedback nags, and "Opening notebook…" is a little non-blocking pill now instead of a modal dialog that freezes everything.
 
 ![Insert ribbon](assets/screenshots/ribbon-insert.jpg)
 
-### 📊 4. Tables. Finally. Editable on a tablet.
+### tables you can actually edit
 
-![Table ribbon](assets/screenshots/ribbon-table.jpg)
+on Android OneNote you mostly… couldn't. this is the part i wanted most.
 
-The phone UI's biggest tablet crime, fixed properly:
+- insert picker is a 6×8 grid you drag over, with 2×2 / 3×3 / 4×4 presets and a header row toggle
+- the Table tab shows up when your cursor is in a table and disappears when you leave — no weird bubble hanging around
+- insert row above/below, column left/right, and the icons finally point the way they act (above = above, right = right. wild.)
+- delete row/column, 20 shading colors + no fill, borders on/off, delete table asks you first like it should
 
-- **Insert Table** grid picker: interactive `6×8` drag-to-select, quick presets (`2×2`, `3×3`, `4×4`), Header Row toggle.
-- Contextual **`Table` tab** that appears the moment your cursor enters a table and disappears when you leave it — same capsule, same pill, no weird bubble.
-- Insert Row Above/Below · Insert Column Left/Right — icons point the way they act (above really is above, right really is right).
-- Delete Row/Column, **20-color Cell Shading** picker + No Fill, Show/Hide Borders, Delete Table with confirmation.
-
-### 🎨 5. Formatting that actually shows it's on
+### formatting, with buttons that do things
 
 ![Bold active state](assets/screenshots/ribbon-bold.jpg)
 
-- One-tap `B` / `I` / `U` / `S` with a live purple active-state glow — selecting Bold is no longer basically invisible.
-- Multi-tone Font Color & Highlight, one-tap Date/Time insertion, Zoom `−` / `100%` / `+`, New Page, Share as Plain Text.
-- Every formatting button wired and live: More formatting (`Aₓ`), Bulleted/Numbered lists, alignment, Styles — no dead buttons. The font-color icon follows the color you're *actually typing in* and resets with the cursor, instead of sticking on your last pick.
-- Sharper PDF printouts, up to **2.5×** render scale, memory-capped — on by default, no settings-menu spelunking.
+bold actually looks selected now (purple glow), same for italic/underline/strikethrough. font color and highlight are multi-tone, there's one-tap date/time, zoom −/100%/+, new page, share as plain text, and sharper PDF printouts up to 2.5× (capped so it doesn't eat all your memory).
 
-**Full keyboard shortcuts** — the ones OneNote for Android disables but iPadOS has:
+all the buttons in the bar are wired up — more formatting, bullets, alignment, styles, none of that dead-button stuff. the font color icon also follows what you're actually typing in, instead of sticking on whatever you picked last.
+
+and the keyboard shortcuts iPadOS has but Android OneNote just… disables:
 
 | Shortcut | Action |
 |---|---|
@@ -92,30 +84,27 @@ The phone UI's biggest tablet crime, fixed properly:
 | `Ctrl+Shift+X` | Strikethrough |
 | `Ctrl+Shift+N` | Clear formatting |
 
-No “BetterOneNote Studio” settings popup in your face either — BetterOneNote's toggles are injected into OneNote's **native Settings screen** (that's where stylus-only drawing lives, where it belongs).
+there's no "BetterOneNote Studio" popup menu either. the toggles got injected into OneNote's own Settings screen, including stylus-only drawing, which is where that setting lives on iPad anyway.
 
-### 🖊️ 6. Draw pill, rebuilt
+### drawing
 
 ![Draw pill](assets/screenshots/ribbon-draw.jpg)
 
-- Crisp, **100% opaque** vector pens & highlighters — no more black bitmap boxes, no semi-transparent mush, no clipped selection rings.
-- **Unlimited custom presets**: add your own pen/highlighter (16 colors × 5 native stroke thicknesses), tap to select, tap again to edit, reorder with `←`/`→`, or remove. Persisted on-device, with instant direct native pen-style switching.
-- Official OneNote stroke widths for pens and highlighters, synced to your live pen colors.
-- Eraser, lasso, shapes — a dedicated **Type / Stop** button that exits ink mode, plus auto-exit when you switch back to `Home`/`Insert`/`View`/`Table`. (Trying to draw used to crash the app; that native-handle bug is fixed.)
-- Stylus-only drawing is OneNote's native setting, not a custom override fighting it.
+the pens used to render as black boxes with semi-transparent icons. they're proper opaque vector icons now.
 
-### ☁️ 7. Sync status you can actually read
+you can make as many of your own pens/highlighters as you want (16 colors, 5 thicknesses — the actual OneNote ones), tap to use, tap again to edit/reorder/delete. eraser, lasso and shapes are there, there's a Type button that actually exits ink mode (auto-exits when you switch tabs too), and drawing doesn't crash the app anymore — that was a null native handle, fixed.
 
-- Live indicator in the top toolbar next to Search, wired to OneNote's native sync callbacks — not a static icon guessing.
-- Stationary cloud + green check when synced · smoothly rotating dual arrows while syncing · coral `!` on error.
-- Tap it → syncs the page now. No diving into menus to force a sync.
-- No redundant “Syncing…” toast at the bottom — the icon itself shows the state.
+### sync, readable at a glance
+
+there's a sync button in the top bar next to search. cloud with a green check = synced, spinning arrows = syncing, coral `!` = something's wrong. tap it and it syncs now.
+
+it's wired to OneNote's real sync callbacks, and there's no dumb "Syncing…" toast at the bottom anymore because the icon already tells you.
 
 ![View ribbon](assets/screenshots/ribbon-view.jpg)
 
-### 🚫 Skipped on purpose
+### stuff i left out on purpose
 
-Ruler, equation editor, ink-to-math — asked about, deliberately benched. This bundle ships the features people actually use, polished, instead of everything halfway.
+ruler, equation editor, ink-to-math. i don't use them, most people don't, and half-finished versions of them would just be clutter. rather ship the stuff people actually open OneNote for.
 
 ---
 
