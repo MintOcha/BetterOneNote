@@ -307,12 +307,17 @@ public final class TablePopups {
     }
 
     static void showAnchored(PopupWindow popup, View content, View anchor, boolean showAbove) {
-        content.measure(
-            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
-            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
-        );
-        int pw = content.getMeasuredWidth();
-        int ph = content.getMeasuredHeight();
+        int fixedW = popup.getWidth();
+        int fixedH = popup.getHeight();
+        int wSpec = fixedW > 0
+            ? View.MeasureSpec.makeMeasureSpec(fixedW, View.MeasureSpec.EXACTLY)
+            : View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
+        int hSpec = fixedH > 0
+            ? View.MeasureSpec.makeMeasureSpec(fixedH, View.MeasureSpec.EXACTLY)
+            : View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
+        content.measure(wSpec, hSpec);
+        int pw = fixedW > 0 ? fixedW : content.getMeasuredWidth();
+        int ph = fixedH > 0 ? fixedH : content.getMeasuredHeight();
         int[] loc = new int[2];
         anchor.getLocationOnScreen(loc);
         int screenW = anchor.getResources().getDisplayMetrics().widthPixels;
