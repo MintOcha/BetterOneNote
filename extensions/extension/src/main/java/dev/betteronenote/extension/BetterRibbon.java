@@ -1074,7 +1074,9 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
                 TablePopups.showAnchored(popup, content, targetAnchor, false);
                 return;
             }
-        } catch (Throwable ignored) {}
+        } catch (Throwable t) {
+            android.util.Log.w("BetterOneNote", "showAsDropDown failed", t);
+        }
         popup.showAsDropDown(anchor, xoff, yoff, gravity);
     }
 
@@ -1387,7 +1389,7 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
 
     private void clickNative(String viewName) {
         View target = byName(activity, viewName);
-        if (target != null && target.isEnabled()) {
+        if (target != null) {
             target.performClick();
         }
     }

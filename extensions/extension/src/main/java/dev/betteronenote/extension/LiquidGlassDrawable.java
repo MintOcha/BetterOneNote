@@ -4,6 +4,7 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.ColorFilter;
 import android.graphics.LinearGradient;
+import android.graphics.Outline;
 import android.graphics.Paint;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
@@ -112,6 +113,14 @@ public final class LiquidGlassDrawable extends Drawable {
             new float[]{0f, 0.45f, 1f},
             Shader.TileMode.CLAMP
         ));
+    }
+
+    @Override
+    public void getOutline(Outline outline) {
+        Rect b = getBounds();
+        if (!b.isEmpty()) {
+            outline.setRoundRect(b, radiusPx);
+        }
     }
 
     @Override

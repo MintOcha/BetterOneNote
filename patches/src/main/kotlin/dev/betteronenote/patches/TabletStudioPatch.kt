@@ -62,6 +62,12 @@ private val keyShortcutFingerprint = fingerprint {
     }
 }
 
+private val pageCreateTelemetryFingerprint = fingerprint {
+    returns("V")
+    parameters()
+    strings("onPageCreateCompleted onPageCreated() callback has come, waiting for onSnapshotPublish() to arrive")
+}
+
 @Suppress("unused")
 val tabletStudioPatch = bytecodePatch(
     name = "BetterOneNote Tablet Studio",
@@ -82,6 +88,7 @@ val tabletStudioPatch = bytecodePatch(
         hookStylusOnlyDrawing()
         hookRibbonPopups()
         hookDialogs()
+        guardNewPageTelemetryCrash()
         bakeTabSelectMethodName()
     }
 }
@@ -235,6 +242,12 @@ private fun BytecodePatchContext.hookDialogs() {
             }
         }
     }
+}
+
+private fun BytecodePatchContext.guardNewPageTelemetryCrash() {
+    // ONMCanvasPageOpenTracker.e() only logs a debug line and calls telemetry.a.k(),
+    // which throws NPE when newPage() is invoked from our ribbon without a navigation bundle.
+    pageCreateTelemetryFingerprint.methodOrNull?.addInstructions(0, "return-void")
 }
 
 private fun BytecodePatchContext.bakeTabSelectMethodName() {

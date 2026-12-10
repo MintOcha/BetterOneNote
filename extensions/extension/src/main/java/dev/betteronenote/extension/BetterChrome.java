@@ -1,5 +1,6 @@
 package dev.betteronenote.extension;
 
+import android.database.DataSetObserver;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.res.ColorStateList;
@@ -325,7 +326,9 @@ public final class BetterChrome {
             Field f = dm.getClass().getDeclaredField("mIsCancellationRequested");
             f.setAccessible(true);
             f.setBoolean(dm, true);
-        } catch (Throwable ignored) {}
+        } catch (Throwable t) {
+            android.util.Log.w("BetterOneNote", "markCancellationRequested failed", t);
+        }
     }
 
     private static void clearCancellationRequested(Object dm) {
@@ -334,7 +337,9 @@ public final class BetterChrome {
             Field f = dm.getClass().getDeclaredField("mIsCancellationRequested");
             f.setAccessible(true);
             f.setBoolean(dm, false);
-        } catch (Throwable ignored) {}
+        } catch (Throwable t) {
+            android.util.Log.w("BetterOneNote", "clearCancellationRequested failed", t);
+        }
     }
 
     /**
@@ -358,26 +363,25 @@ public final class BetterChrome {
             }
             stripOpaquePopupChildren(content, true);
 
-            ListView lv = findFirstListView(content);
+            int searchableId = activity.getResources().getIdentifier(SEARCHABLE_LIST_ID, "id", activity.getPackageName());
+            View searchable = searchableId != 0 ? content.findViewById(searchableId) : null;
+            ListView lv = searchable instanceof ListView ? (ListView) searchable : findFirstListView(content);
             if (lv != null) {
                 int screenH = activity.getResources().getDisplayMetrics().heightPixels;
                 int maxH = Math.min(TablePopups.dp(activity, 340), Math.round(screenH * 0.48f));
-                int itemCount = lv.getAdapter() != null ? lv.getAdapter().getCount() : 0;
 
-                // Long list (e.g. Font picker): add compact live search bar + cap height & width
-                if (itemCount > 14 || content.findViewWithTag("better_font_search") != null) {
+                // Font list fills asynchronously, so identify it by id rather than by its current item count.
+                // Shorter lists (Styles, Font size) keep native sizing, which already fits them.
+                if (lv == searchable || content.findViewWithTag("better_font_search") != null) {
                     enhanceSearchableListPopup(activity, popup, content, lv, dark, maxH);
-                } else if (itemCount > 0) {
-                    // Compact scrollable cap for shorter lists too (Font Size, Styles, etc.)
-                    int desiredW = popup.getWidth();
-                    if (desiredW <= 0) desiredW = TablePopups.dp(activity, 220);
-                    popup.setWidth(Math.min(desiredW, TablePopups.dp(activity, 280)));
-                    int estH = Math.min(maxH, itemCount * TablePopups.dp(activity, 46) + pad * 2);
-                    popup.setHeight(estH);
                 }
             }
-        } catch (Throwable ignored) {}
+        } catch (Throwable t) {
+            android.util.Log.w("BetterOneNote", "styleNativePopup failed", t);
+        }
     }
+
+    private static final String SEARCHABLE_LIST_ID = "fontFaceList";
 
     private static ListView findFirstListView(View v) {
         if (v instanceof ListView) return (ListView) v;
@@ -404,7 +408,6 @@ public final class BetterChrome {
         popup.setHeight(maxH);
         popup.setFocusable(true);
         popup.setInputMethodMode(PopupWindow.INPUT_METHOD_NEEDED);
-
         View existingSearch = content.findViewWithTag("better_font_search");
         if (existingSearch instanceof EditText) {
             ((EditText) existingSearch).setText("");
@@ -414,13 +417,7 @@ public final class BetterChrome {
         ListAdapter origAdapter = lv.getAdapter();
         if (origAdapter == null) return;
 
-        // Only wrap if items look like fonts / named strings
-        final List<String> labels = new ArrayList<>(origAdapter.getCount());
-        for (int i = 0; i < origAdapter.getCount(); i++) {
-            labels.add(extractItemLabel(origAdapter.getItem(i)));
-        }
-
-        final FilteredListAdapter wrappedAdapter = new FilteredListAdapter(origAdapter, labels);
+        final FilteredListAdapter wrappedAdapter = new FilteredListAdapter(origAdapter);
         final AdapterView.OnItemClickListener origClick = lv.getOnItemClickListener();
         lv.setAdapter(wrappedAdapter);
         if (origClick != null) {
@@ -491,20 +488,27 @@ public final class BetterChrome {
 
     private static final class FilteredListAdapter extends BaseAdapter {
         private final ListAdapter delegate;
-        private final List<String> allLabels;
         private final List<Integer> visibleIndices = new ArrayList<>();
+        private String query = "";
 
-        FilteredListAdapter(ListAdapter delegate, List<String> allLabels) {
+        FilteredListAdapter(ListAdapter delegate) {
             this.delegate = delegate;
-            this.allLabels = allLabels;
-            filter("");
+            delegate.registerDataSetObserver(new DataSetObserver() {
+                @Override public void onChanged() { refilter(); }
+                @Override public void onInvalidated() { refilter(); }
+            });
+            refilter();
         }
 
         void filter(String query) {
+            this.query = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
+            refilter();
+        }
+
+        private void refilter() {
             visibleIndices.clear();
-            String q = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
-            for (int i = 0; i < allLabels.size(); i++) {
-                if (q.isEmpty() || allLabels.get(i).toLowerCase(Locale.ROOT).contains(q)) {
+            for (int i = 0; i < delegate.getCount(); i++) {
+                if (query.isEmpty() || extractItemLabel(delegate.getItem(i)).toLowerCase(Locale.ROOT).contains(query)) {
                     visibleIndices.add(i);
                 }
             }
@@ -553,6 +557,8 @@ public final class BetterChrome {
             if (w == null) return;
             boolean dark = TablePopups.isDark(dialog.getContext());
             w.setBackgroundDrawable(new LiquidGlassDrawable(dialog.getContext(), dark, LiquidGlassDrawable.Variant.POPUP, 20f));
-        } catch (Throwable ignored) {}
+        } catch (Throwable t) {
+            android.util.Log.w("BetterOneNote", "styleDialogBeforeShow failed", t);
+        }
     }
 }
