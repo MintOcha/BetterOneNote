@@ -10,7 +10,6 @@
 
 ![GitHub stars](https://img.shields.io/github/stars/MintOcha/BetterOneNote?style=for-the-badge)
 ![GitHub forks](https://img.shields.io/github/forks/MintOcha/BetterOneNote?style=for-the-badge)
-![Latest release](https://img.shields.io/github/v/release/MintOcha/BetterOneNote?style=for-the-badge)
 ![License](https://img.shields.io/github/license/MintOcha/BetterOneNote?style=for-the-badge)
 
 [![Add to Morphe Manager](https://img.shields.io/badge/➕_Add_to_Morphe_Manager-one_tap-purple?style=for-the-badge)](https://morphe.software/add-source?github=MintOcha/BetterOneNote&app=com.microsoft.office.onenote&appName=Microsoft%20OneNote&appIcon=https%3A%2F%2Fplay-lh.googleusercontent.com%2F9EfkTyLOKF8za5xRjWQOSkGn-YuXnPVYbXBN9mT_HZp9PcIuMl4wqxTBeE-iN0fbfYDqBiUdr8Vd2ip9sX2n0g%3Ds128-rw)
@@ -84,6 +83,14 @@ and the keyboard shortcuts iPadOS has but Android OneNote just… disables:
 | `Ctrl+L` / `Ctrl+E` / `Ctrl+R` | Align left / center / right |
 | `Ctrl+Shift+X` | Strikethrough |
 | `Ctrl+Shift+N` | Clear formatting |
+
+same thing, button-side:
+
+| Pill button | Key |
+|---|---|
+| **B** / *I* / U / S | `Ctrl+B` / `Ctrl+I` / `Ctrl+U` / `Ctrl+Shift+X` |
+| bullets / numbers / to-do | `Ctrl+.` / `Ctrl+/` / `Ctrl+1` |
+| align left / center / right | `Ctrl+L` / `Ctrl+E` / `Ctrl+R` |
 
 there's no "BetterOneNote Studio" popup menu either. the toggles got injected into OneNote's own Settings screen, including stylus-only drawing, which is where that setting lives on iPad anyway.
 
