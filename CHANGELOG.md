@@ -1,0 +1,9 @@
+## [1.1.0](https://github.com/MintOcha/BetterOneNote/compare/v1.0.0...v1.1.0) (2026-12-10)
+
+### ✨ New Features
+
+* BetterOneNote Tablet Studio unified bundle ([7a60d2b](https://github.com/MintOcha/BetterOneNote/commit/7a60d2b3852fd7d12e5b56a979efd5e7429b679a))
+
+### 🐛 Bug Fixes
+
+* make gradlew executable for semantic-release ([102cb8d](https://github.com/MintOcha/BetterOneNote/commit/102cb8d206342f441e5b8c7d8441c53a631d98e5))
