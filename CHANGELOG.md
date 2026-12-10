@@ -1,3 +1,9 @@
+## [1.3.0](https://github.com/MintOcha/BetterOneNote/compare/v1.2.1...v1.3.0) (2026-12-10)
+
+### ✨ New Features
+
+* scrollable searchable font picker and instant unsynced-edit sync status ([fe66ca8](https://github.com/MintOcha/BetterOneNote/commit/fe66ca89ae1ce40c696cba658e44c5f668e69ef6))
+
 ## [1.2.1](https://github.com/MintOcha/BetterOneNote/compare/v1.2.0...v1.2.1) (2026-12-10)
 
 ### 🐛 Bug Fixes
