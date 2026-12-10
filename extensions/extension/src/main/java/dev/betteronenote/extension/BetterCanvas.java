@@ -46,6 +46,9 @@ public final class BetterCanvas {
         int toolType = event.getToolType(event.getActionIndex());
         boolean isStylus = toolType == MotionEvent.TOOL_TYPE_STYLUS || toolType == MotionEvent.TOOL_TYPE_ERASER;
         boolean forcePan = BetterSettings.stylusOnly() && !isStylus;
+        if (event.getActionMasked() == MotionEvent.ACTION_UP && BetterRibbon.isDrawModeActive() && !forcePan) {
+            BetterPageBridge.onLocalEdit();
+        }
         ArrayDeque<Boolean> stack = STYLUS_PAN_STACK.get();
         if (stack == null) {
             stack = new ArrayDeque<>();

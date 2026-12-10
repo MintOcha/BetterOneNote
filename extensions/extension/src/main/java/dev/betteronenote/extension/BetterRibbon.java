@@ -99,6 +99,11 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
     private int cachedPillW = -1;
     private boolean pillPositionDirty = true;
 
+    public static boolean isDrawModeActive() {
+        BetterRibbon r = activeInstance;
+        return r != null && r.attached && r.activeMode == MODE_DRAW;
+    }
+
     public static BetterRibbon tryCreate(Activity activity) {
         View content = activity.findViewById(android.R.id.content);
         View tb = byName(activity, "toolbar");

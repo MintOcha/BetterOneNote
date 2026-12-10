@@ -120,6 +120,27 @@ private fun BytecodePatchContext.hookSyncCallbacks() {
     hostCls.methods.firstOrNull {
         it.name == "onDirtySave" && it.parameterTypes.isEmpty()
     }?.addInstructions(0, "invoke-static {}, $BRIDGE_CLASS->onDirtySave()V")
+
+    val icCls = runCatching {
+        mutableClassDefBy("Lcom/microsoft/office/onenote/ui/canvas/views/canvashost/OMInputConnection;")
+    }.getOrNull()
+    if (icCls != null) {
+        icCls.methods.firstOrNull {
+            it.name == "commitText" && it.parameterTypes.map { p -> p.toString() } == listOf("Ljava/lang/CharSequence;", "I")
+        }?.addInstructions(0, "invoke-static {}, $BRIDGE_CLASS->onLocalEdit()V")
+
+        icCls.methods.firstOrNull {
+            it.name == "setComposingText" && it.parameterTypes.map { p -> p.toString() } == listOf("Ljava/lang/CharSequence;", "I")
+        }?.addInstructions(0, "invoke-static {}, $BRIDGE_CLASS->onLocalEdit()V")
+
+        icCls.methods.firstOrNull {
+            it.name == "deleteSurroundingText" && it.parameterTypes.map { p -> p.toString() } == listOf("I", "I")
+        }?.addInstructions(0, "invoke-static {}, $BRIDGE_CLASS->onLocalEdit()V")
+
+        icCls.methods.firstOrNull {
+            it.name == "sendKeyEvent" && it.parameterTypes.map { p -> p.toString() } == listOf("Landroid/view/KeyEvent;")
+        }?.addInstructions(0, "invoke-static/range {p1 .. p1}, $BRIDGE_CLASS->onKeyEdit(Landroid/view/KeyEvent;)V")
+    }
 }
 
 private fun BytecodePatchContext.hookProgressPill() {

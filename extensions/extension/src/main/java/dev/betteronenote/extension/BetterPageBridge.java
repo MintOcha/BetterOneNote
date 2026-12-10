@@ -131,12 +131,31 @@ public final class BetterPageBridge {
     }
 
     public static void onDirtySave() {
+        onLocalEdit();
+    }
+
+    public static void onLocalEdit() {
         hasUnsyncedEdits = true;
         if (syncState == SYNC_ACTIVE) {
             dirtyDuringSync = true;
         } else if (syncState != SYNC_ERROR) {
             setSyncState(SYNC_PENDING);
         }
+    }
+
+    public static void onKeyEdit(KeyEvent event) {
+        if (event == null || event.getAction() != KeyEvent.ACTION_DOWN) return;
+        int code = event.getKeyCode();
+        // Ignore pure navigation / modifier / system keys
+        if (KeyEvent.isModifierKey(code)
+            || code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN
+            || code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT
+            || code == KeyEvent.KEYCODE_MOVE_HOME || code == KeyEvent.KEYCODE_MOVE_END
+            || code == KeyEvent.KEYCODE_PAGE_UP || code == KeyEvent.KEYCODE_PAGE_DOWN
+            || code == KeyEvent.KEYCODE_ESCAPE || code == KeyEvent.KEYCODE_BACK) {
+            return;
+        }
+        onLocalEdit();
     }
 
     // Hooked from ONMPageViewCallbacks.onBeforePageChange / onAfterPageChange
@@ -377,6 +396,7 @@ public final class BetterPageBridge {
             m.invoke(vm, rows, cols, hasHeader);
             inTable = true;
             tableBordersVisible = true;
+            onLocalEdit();
             notifyListeners();
             return true;
         } catch (Throwable t) {
@@ -385,15 +405,15 @@ public final class BetterPageBridge {
         }
     }
 
-    public static void insertRowAbove() { callVoid("insertTableRowAbove"); }
-    public static void insertRowBelow() { callVoid("insertTableRowBelow"); }
-    public static void insertColLeft() { callVoid("insertTableColumnLeft"); }
-    public static void insertColRight() { callVoid("insertTableColumnRight"); }
-    public static void deleteRows() { callVoid("deleteTableRows"); }
-    public static void deleteCols() { callVoid("deleteTableColumns"); }
+    public static void insertRowAbove() { callEditVoid("insertTableRowAbove"); }
+    public static void insertRowBelow() { callEditVoid("insertTableRowBelow"); }
+    public static void insertColLeft() { callEditVoid("insertTableColumnLeft"); }
+    public static void insertColRight() { callEditVoid("insertTableColumnRight"); }
+    public static void deleteRows() { callEditVoid("deleteTableRows"); }
+    public static void deleteCols() { callEditVoid("deleteTableColumns"); }
 
     public static void deleteTable() {
-        callVoid("deleteTable");
+        callEditVoid("deleteTable");
         inTable = false;
         notifyListeners();
     }
@@ -406,6 +426,7 @@ public final class BetterPageBridge {
             Method m = vm.getClass().getMethod("setTableCellShadingColor", int.class);
             m.invoke(vm, nativeColor);
             tableCellArgb = androidArgb;
+            onLocalEdit();
             notifyListeners();
         } catch (Throwable t) {
             Log.w(TAG, "setTableCellShadingColor failed", t);
@@ -413,47 +434,47 @@ public final class BetterPageBridge {
     }
 
     public static void toggleTableBorders() {
-        callVoid("toggleShowHideTableBorders");
+        callEditVoid("toggleShowHideTableBorders");
         tableBordersVisible = !tableBordersVisible;
         notifyListeners();
     }
 
     // --- Text & Paragraph Operations ---
     public static void toggleBold() {
-        callVoid("toggleBold");
+        callEditVoid("toggleBold");
         textFormatFlags ^= FMT_BOLD;
         notifyListeners();
     }
 
     public static void toggleItalic() {
-        callVoid("toggleItalic");
+        callEditVoid("toggleItalic");
         textFormatFlags ^= FMT_ITALIC;
         notifyListeners();
     }
 
     public static void toggleUnderline() {
-        callVoid("toggleUnderline");
+        callEditVoid("toggleUnderline");
         textFormatFlags ^= FMT_UNDERLINE;
         notifyListeners();
     }
 
     public static void toggleStrikethrough() {
-        callVoid("toggleStrikethrough");
+        callEditVoid("toggleStrikethrough");
         textFormatFlags ^= FMT_STRIKETHROUGH;
         notifyListeners();
     }
 
-    public static void toggleSubscript() { callVoid("toggleSubscript"); }
-    public static void toggleSuperscript() { callVoid("toggleSuperscript"); }
-    public static void clearFormatting() { callVoid("clearFormatting"); }
-    public static void alignLeft() { callVoid("alignLeft"); }
-    public static void alignCenter() { callVoid("alignCenter"); }
-    public static void alignRight() { callVoid("alignRight"); }
-    public static void increaseIndent() { callVoid("increaseIndent"); }
-    public static void decreaseIndent() { callVoid("decreaseIndent"); }
-    public static void toggleBulletedList() { callVoid("toggleBulletedList"); }
-    public static void toggleNumberedList() { callVoid("toggleNumberedList"); }
-    public static void toggleTodoList() { callVoid("toggleTodoList"); }
+    public static void toggleSubscript() { callEditVoid("toggleSubscript"); }
+    public static void toggleSuperscript() { callEditVoid("toggleSuperscript"); }
+    public static void clearFormatting() { callEditVoid("clearFormatting"); }
+    public static void alignLeft() { callEditVoid("alignLeft"); }
+    public static void alignCenter() { callEditVoid("alignCenter"); }
+    public static void alignRight() { callEditVoid("alignRight"); }
+    public static void increaseIndent() { callEditVoid("increaseIndent"); }
+    public static void decreaseIndent() { callEditVoid("decreaseIndent"); }
+    public static void toggleBulletedList() { callEditVoid("toggleBulletedList"); }
+    public static void toggleNumberedList() { callEditVoid("toggleNumberedList"); }
+    public static void toggleTodoList() { callEditVoid("toggleTodoList"); }
 
     // --- View & Page Operations ---
     public static void zoomIn() { callVoid("zoomIn"); }
@@ -491,6 +512,11 @@ public final class BetterPageBridge {
             Log.w(TAG, "insertDateTime failed", t);
             return false;
         }
+    }
+
+    private static void callEditVoid(String methodName) {
+        onLocalEdit();
+        callVoid(methodName);
     }
 
     private static void callVoid(String methodName) {
