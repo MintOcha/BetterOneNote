@@ -34,6 +34,7 @@ public final class BetterPageBridge {
     public static final int SYNC_OK = 0;
     public static final int SYNC_ACTIVE = 1;
     public static final int SYNC_ERROR = 2;
+    public static final int SYNC_PENDING = 3;
 
     // OneNote native "no shading" color (inverted alpha 0xFF = transparent)
     public static final int NATIVE_NO_COLOR = 0xFF000000;
@@ -56,13 +57,16 @@ public final class BetterPageBridge {
     private static volatile int fontColorArgb = 0; // 0 = automatic
     private static volatile int highlightColorArgb = 0; // 0 = none
     private static volatile int syncState = SYNC_OK;
+    private static volatile boolean hasUnsyncedEdits = false;
+    private static volatile boolean dirtyDuringSync = false;
+    private static volatile long ignoreUndoDirtyUntilMs = 0L;
 
     private static final CopyOnWriteArrayList<FormatListener> listeners = new CopyOnWriteArrayList<>();
     private static final CopyOnWriteArrayList<SyncListener> syncListeners = new CopyOnWriteArrayList<>();
 
-    private static final Runnable SYNC_FALLBACK_COMPLETE = () -> {
+    private static final Runnable SYNC_FALLBACK_SETTLE = () -> {
         if (syncState == SYNC_ACTIVE) {
-            setSyncState(SYNC_OK);
+            setSyncState(hasUnsyncedEdits ? SYNC_PENDING : SYNC_OK);
         }
     };
 
@@ -103,20 +107,48 @@ public final class BetterPageBridge {
         }
     }
 
-    // Hooked from ONMUIAppModelHost.onNotebookSyncStarted / onNotebookSyncCompleted / onSyncErrorDataAvailable
+    // Hooked from ONMUIAppModelHost.onNotebookSyncStarted / onNotebookSyncCompleted / onSyncErrorDataAvailable / onDirtySave
     public static void onSyncStarted() {
-        MAIN.removeCallbacks(SYNC_FALLBACK_COMPLETE);
+        MAIN.removeCallbacks(SYNC_FALLBACK_SETTLE);
+        dirtyDuringSync = false;
         setSyncState(SYNC_ACTIVE);
     }
 
     public static void onSyncCompleted() {
-        MAIN.removeCallbacks(SYNC_FALLBACK_COMPLETE);
-        setSyncState(SYNC_OK);
+        MAIN.removeCallbacks(SYNC_FALLBACK_SETTLE);
+        if (dirtyDuringSync) {
+            hasUnsyncedEdits = true;
+            setSyncState(SYNC_PENDING);
+        } else {
+            hasUnsyncedEdits = false;
+            setSyncState(SYNC_OK);
+        }
     }
 
     public static void onSyncError() {
-        MAIN.removeCallbacks(SYNC_FALLBACK_COMPLETE);
+        MAIN.removeCallbacks(SYNC_FALLBACK_SETTLE);
         setSyncState(SYNC_ERROR);
+    }
+
+    public static void onDirtySave() {
+        hasUnsyncedEdits = true;
+        if (syncState == SYNC_ACTIVE) {
+            dirtyDuringSync = true;
+        } else if (syncState != SYNC_ERROR) {
+            setSyncState(SYNC_PENDING);
+        }
+    }
+
+    // Hooked from ONMPageViewCallbacks.onBeforePageChange / onAfterPageChange
+    public static void onPageTransition() {
+        ignoreUndoDirtyUntilMs = android.os.SystemClock.uptimeMillis() + 600L;
+    }
+
+    // Hooked from ONMPageViewCallbacks.onUndoRedoActionAvailabilityChanged(boolean canUndo, boolean canRedo)
+    public static void onUndoRedoChanged(boolean canUndo, boolean canRedo) {
+        if (!canUndo) return;
+        if (android.os.SystemClock.uptimeMillis() < ignoreUndoDirtyUntilMs) return;
+        onDirtySave();
     }
 
     private static void setSyncState(int next) {
@@ -444,8 +476,8 @@ public final class BetterPageBridge {
 
     public static void triggerManualSync() {
         setSyncState(SYNC_ACTIVE);
-        MAIN.removeCallbacks(SYNC_FALLBACK_COMPLETE);
-        MAIN.postDelayed(SYNC_FALLBACK_COMPLETE, 3500L);
+        MAIN.removeCallbacks(SYNC_FALLBACK_SETTLE);
+        MAIN.postDelayed(SYNC_FALLBACK_SETTLE, 4000L);
         callVoid("triggerManualSync");
     }
 

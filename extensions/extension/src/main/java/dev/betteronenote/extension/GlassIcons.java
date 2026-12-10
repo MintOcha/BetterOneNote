@@ -42,6 +42,7 @@ public final class GlassIcons {
         CHEVRON_UP,
         CHEVRON_DOWN,
         SYNC_OK,
+        SYNC_PENDING,
         SYNC_ACTIVE,
         SYNC_ERROR
     }
@@ -403,6 +404,17 @@ public final class GlassIcons {
                     ck.lineTo(s * 0.47f, s * 0.69f);
                     ck.lineTo(s * 0.66f, s * 0.47f);
                     c.drawPath(ck, check);
+                    break;
+                }
+                case SYNC_PENDING: {
+                    // Clean cloud silhouette with warm amber upload arrow (unsynced local edits)
+                    drawCloudPath(c, s, stroke);
+                    Paint amber = new Paint(stroke);
+                    amber.setColor(darkMode ? 0xFFFFB340 : 0xFFD97706);
+                    amber.setStrokeWidth(s * 0.095f);
+                    c.drawLine(s * 0.50f, s * 0.70f, s * 0.50f, s * 0.45f, amber);
+                    c.drawLine(s * 0.39f, s * 0.55f, s * 0.50f, s * 0.44f, amber);
+                    c.drawLine(s * 0.61f, s * 0.55f, s * 0.50f, s * 0.44f, amber);
                     break;
                 }
                 case SYNC_ACTIVE: {

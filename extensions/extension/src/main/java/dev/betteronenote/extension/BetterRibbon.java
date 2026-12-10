@@ -14,6 +14,8 @@ import android.graphics.drawable.RippleDrawable;
 import android.os.SystemClock;
 import android.text.TextUtils;
 import android.view.Gravity;
+import android.view.HapticFeedbackConstants;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewConfiguration;
 import android.view.ViewGroup;
@@ -331,6 +333,9 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
         if (state == BetterPageBridge.SYNC_ACTIVE) {
             kind = GlassIcons.Kind.SYNC_ACTIVE;
             desc = "Syncing…";
+        } else if (state == BetterPageBridge.SYNC_PENDING) {
+            kind = GlassIcons.Kind.SYNC_PENDING;
+            desc = "Unsynced changes — tap to sync now";
         } else if (state == BetterPageBridge.SYNC_ERROR) {
             kind = GlassIcons.Kind.SYNC_ERROR;
             desc = "Sync issue — tap to retry";
@@ -561,13 +566,43 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
             });
             addDivider(row);
 
-            // Unlimited custom Pens & Highlighters (100% opaque high contrast; tap active to edit/reorder/remove)
+            // Unlimited custom Pens & Highlighters inside a max-width horizontally scrollable tray.
+            // Short tap selects (or edits when active); tap-and-hold drags to reorder smoothly.
+            final int maxTrayW = dp(264);
+            final HorizontalScrollView penTrayScroll = new HorizontalScrollView(activity) {
+                @Override
+                protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+                    int mode = MeasureSpec.getMode(widthMeasureSpec);
+                    int size = MeasureSpec.getSize(widthMeasureSpec);
+                    int capped = (mode == MeasureSpec.UNSPECIFIED) ? maxTrayW : Math.min(size, maxTrayW);
+                    super.onMeasure(MeasureSpec.makeMeasureSpec(capped, MeasureSpec.AT_MOST), heightMeasureSpec);
+                }
+            };
+            penTrayScroll.setHorizontalScrollBarEnabled(false);
+            penTrayScroll.setFillViewport(false);
+            penTrayScroll.setClipChildren(false);
+            penTrayScroll.setClipToPadding(false);
+
+            final LinearLayout penTrayRow = new LinearLayout(activity);
+            penTrayRow.setOrientation(LinearLayout.HORIZONTAL);
+            penTrayRow.setGravity(Gravity.CENTER_VERTICAL);
+            penTrayRow.setClipChildren(false);
+            penTrayRow.setClipToPadding(false);
+
+            final boolean[] draggingFlag = {false};
+            final PenPresets.Preset[] draggingPreset = {null};
+            final int[] dragStartIdx = {-1};
+            final int[] dragCurrentIdx = {-1};
+            final float[] dragRowStartX = {0f};
+
             for (int i = 0; i < presets.size(); i++) {
-                final int idx = i;
                 final PenPresets.Preset pr = presets.get(i);
                 GlassIcons.Kind kind = pr.isHighlighter ? GlassIcons.Kind.HIGHLIGHTER_TOOL : GlassIcons.Kind.PEN_TOOL;
-                Button b = makeColoredDrawBtn(pr.isHighlighter ? "Highlighter" : "Pen", kind, pr.argbColor);
+                final Button b = makeColoredDrawBtn(pr.isHighlighter ? "Highlighter" : "Pen", kind, pr.argbColor);
                 b.setOnClickListener(v -> {
+                    if (draggingFlag[0]) return;
+                    int idx = presets.indexOf(pr);
+                    if (idx < 0) return;
                     if (selectedDrawTool == idx) {
                         dismissPopup();
                         activePopup = PenPresets.showEditor(
@@ -580,11 +615,13 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
                             new PenPresets.OnPresetSaved() {
                                 @Override
                                 public void onSaved(PenPresets.Preset updated, boolean deleted) {
+                                    int cur = presets.indexOf(pr);
+                                    if (cur < 0) return;
                                     if (deleted) {
-                                        presets.remove(idx);
+                                        presets.remove(cur);
                                         if (selectedDrawTool >= presets.size()) selectedDrawTool = Math.max(0, presets.size() - 1);
                                     } else {
-                                        presets.set(idx, updated);
+                                        presets.set(cur, updated);
                                     }
                                     PenPresets.save(activity, presets);
                                     pillPositionDirty = true;
@@ -597,9 +634,10 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
 
                                 @Override
                                 public void onMove(int delta) {
-                                    int target = idx + delta;
-                                    if (target < 0 || target >= presets.size()) return;
-                                    PenPresets.Preset moved = presets.remove(idx);
+                                    int cur = presets.indexOf(pr);
+                                    int target = cur + delta;
+                                    if (cur < 0 || target < 0 || target >= presets.size()) return;
+                                    PenPresets.Preset moved = presets.remove(cur);
                                     presets.add(target, moved);
                                     selectedDrawTool = target;
                                     PenPresets.save(activity, presets);
@@ -616,11 +654,129 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
                         refreshDrawSelection();
                     }
                 });
+
+                b.setOnLongClickListener(v -> {
+                    if (presets.size() <= 1) return false;
+                    int idx = presets.indexOf(pr);
+                    if (idx < 0) return false;
+                    dismissPopup();
+                    draggingFlag[0] = true;
+                    draggingPreset[0] = pr;
+                    dragStartIdx[0] = idx;
+                    dragCurrentIdx[0] = idx;
+                    int[] rowLoc = new int[2];
+                    penTrayRow.getLocationOnScreen(rowLoc);
+                    dragRowStartX[0] = rowLoc[0];
+                    penTrayScroll.requestDisallowInterceptTouchEvent(true);
+                    customToolScroll.requestDisallowInterceptTouchEvent(true);
+                    v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+                    v.setZ(dp(8));
+                    v.animate().scaleX(1.16f).scaleY(1.16f).alpha(0.92f).setDuration(90L).start();
+                    return true;
+                });
+
+                b.setOnTouchListener((v, ev) -> {
+                    if (!draggingFlag[0] || draggingPreset[0] != pr) {
+                        return false;
+                    }
+                    int action = ev.getActionMasked();
+                    int slotW = Math.max(1, dp(40));
+                    if (action == MotionEvent.ACTION_MOVE) {
+                        penTrayScroll.requestDisallowInterceptTouchEvent(true);
+                        customToolScroll.requestDisallowInterceptTouchEvent(true);
+                        float rawX = ev.getRawX();
+                        int[] scrollLoc = new int[2];
+                        penTrayScroll.getLocationOnScreen(scrollLoc);
+                        int scrollW = penTrayScroll.getWidth();
+                        int edge = dp(28);
+                        if (rawX < scrollLoc[0] + edge) {
+                            penTrayScroll.smoothScrollBy(-dp(18), 0);
+                        } else if (rawX > scrollLoc[0] + scrollW - edge) {
+                            penTrayScroll.smoothScrollBy(dp(18), 0);
+                        }
+
+                        int[] rowLoc = new int[2];
+                        penTrayRow.getLocationOnScreen(rowLoc);
+                        float xInRow = rawX - rowLoc[0];
+                        int start = dragStartIdx[0];
+                        float startCenter = (start + 0.5f) * slotW;
+                        float minTx = -start * slotW;
+                        float maxTx = (presets.size() - 1 - start) * slotW;
+                        v.setTranslationX(Math.max(minTx, Math.min(maxTx, xInRow - startCenter)));
+
+                        int targetIdx = Math.max(0, Math.min(presets.size() - 1, (int) (xInRow / slotW)));
+                        if (targetIdx != dragCurrentIdx[0]) {
+                            dragCurrentIdx[0] = targetIdx;
+                            for (int j = 0; j < drawPresetBtns.size(); j++) {
+                                if (j == start) continue;
+                                float shift = 0f;
+                                if (start < targetIdx && j > start && j <= targetIdx) {
+                                    shift = -slotW;
+                                } else if (start > targetIdx && j >= targetIdx && j < start) {
+                                    shift = slotW;
+                                }
+                                drawPresetBtns.get(j).animate().translationX(shift).setDuration(110L).start();
+                            }
+                            v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+                        }
+                        return true;
+                    }
+                    if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                        int from = dragStartIdx[0];
+                        int to = dragCurrentIdx[0];
+                        draggingFlag[0] = false;
+                        draggingPreset[0] = null;
+                        dragStartIdx[0] = -1;
+                        dragCurrentIdx[0] = -1;
+                        penTrayScroll.requestDisallowInterceptTouchEvent(false);
+                        customToolScroll.requestDisallowInterceptTouchEvent(false);
+                        v.setZ(0f);
+
+                        if (from >= 0 && to >= 0 && from != to && from < presets.size() && to < presets.size()) {
+                            PenPresets.Preset moved = presets.remove(from);
+                            presets.add(to, moved);
+                            if (selectedDrawTool == from) {
+                                selectedDrawTool = to;
+                            } else if (from < selectedDrawTool && to >= selectedDrawTool) {
+                                selectedDrawTool--;
+                            } else if (from > selectedDrawTool && to <= selectedDrawTool) {
+                                selectedDrawTool++;
+                            }
+                            PenPresets.save(activity, presets);
+                            int savedScrollX = penTrayScroll.getScrollX();
+                            rebuildToolRow(false);
+                            toolPillCard.post(() -> {
+                                positionFloatingToolPill();
+                                // Keep scroll position stable if tray is still scrollable
+                                View child = customToolScroll.getChildAt(0);
+                                if (child instanceof ViewGroup) {
+                                    ViewGroup vg = (ViewGroup) child;
+                                    for (int k = 0; k < vg.getChildCount(); k++) {
+                                        if (vg.getChildAt(k) instanceof HorizontalScrollView) {
+                                            vg.getChildAt(k).scrollTo(savedScrollX, 0);
+                                            break;
+                                        }
+                                    }
+                                }
+                            });
+                        } else {
+                            for (Button btn : drawPresetBtns) {
+                                btn.animate().translationX(0f).setDuration(90L).start();
+                            }
+                            refreshDrawSelection();
+                        }
+                        return true;
+                    }
+                    return false;
+                });
+
                 drawPresetBtns.add(b);
                 LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(dp(36), dp(32));
                 dlp.setMargins(dp(2), 0, dp(2), 0);
-                row.addView(b, dlp);
+                penTrayRow.addView(b, dlp);
             }
+            penTrayScroll.addView(penTrayRow, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            row.addView(penTrayScroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
             Button addBtn = makeGlassIconBtn("Add pen or highlighter", GlassIcons.Kind.PLUS, 17);
             addBtn.setOnClickListener(v -> {

@@ -116,6 +116,10 @@ private fun BytecodePatchContext.hookSyncCallbacks() {
     hostCls.methods.firstOrNull {
         it.name == "onSyncErrorDataAvailable" && it.parameterTypes.size == 2
     }?.addInstructions(0, "invoke-static {}, $BRIDGE_CLASS->onSyncError()V")
+
+    hostCls.methods.firstOrNull {
+        it.name == "onDirtySave" && it.parameterTypes.isEmpty()
+    }?.addInstructions(0, "invoke-static {}, $BRIDGE_CLASS->onDirtySave()V")
 }
 
 private fun BytecodePatchContext.hookProgressPill() {
@@ -280,6 +284,24 @@ private fun BytecodePatchContext.hookFormattingCallbacks() {
         0,
         "invoke-static/range {p1 .. p1}, $BRIDGE_CLASS->onTextFormattingChanged(Ljava/lang/Object;)V",
     )
+
+    cbClass.methods.firstOrNull {
+        it.name == "onUndoRedoActionAvailabilityChanged" &&
+            it.parameterTypes.map { p -> p.toString() } == listOf("Z", "Z")
+    }?.addInstructions(
+        0,
+        "invoke-static/range {p1 .. p2}, $BRIDGE_CLASS->onUndoRedoChanged(ZZ)V",
+    )
+
+    cbClass.methods.firstOrNull {
+        it.name == "onBeforePageChange" &&
+            it.parameterTypes.map { p -> p.toString() } == listOf("Ljava/lang/String;")
+    }?.addInstructions(0, "invoke-static {}, $BRIDGE_CLASS->onPageTransition()V")
+
+    cbClass.methods.firstOrNull {
+        it.name == "onAfterPageChange" &&
+            it.parameterTypes.map { p -> p.toString() } == listOf("Ljava/lang/String;", "Z")
+    }?.addInstructions(0, "invoke-static {}, $BRIDGE_CLASS->onPageTransition()V")
 }
 
 private fun BytecodePatchContext.hookPdfPrintoutResolution() {
