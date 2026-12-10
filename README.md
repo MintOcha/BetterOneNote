@@ -27,7 +27,8 @@
 ![BetterOneNote on device — Test page, Bold and Italic active](assets/screenshots/full-home.jpg)
 
 > ok so stock OneNote on Android is basically the phone app stretched onto a tablet, plus a typing bug that eats your first letter after you hit Enter. this fixes that, puts the ribbon on top like iPad OneNote, makes tables actually usable, and still signs in like normal. no root, no stacking other people's bundles, just one install.
-
+>
+> the goal was never a redesign. it's just: get as close to iPad parity as Android allows, and make the thing bearable to use every day. no big changes for the sake of it.
 ---
 
 ## the stuff it fixes / adds
