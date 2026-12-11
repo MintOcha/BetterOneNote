@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-11T03:47:22",
-  "description": "## [1.4.0](https://github.com/MintOcha/BetterOneNote/compare/v1.3.1...v1.4.0) (2026-12-11)\n\n### ✨ New Features\n\n* horizontal discrete font size picker with live readout & custom pt input ([74f59cf](https://github.com/MintOcha/BetterOneNote/commit/74f59cf20b19346f4697d4ab858bb8a7bb358ea5))",
-  "download_url": "https://github.com/MintOcha/BetterOneNote/releases/download/v1.4.0/patches-1.4.0.mpp",
+  "created_at": "2026-12-11T04:04:34",
+  "description": "## [1.4.1](https://github.com/MintOcha/BetterOneNote/compare/v1.4.0...v1.4.1) (2026-12-11)\n\n### 🐛 Bug Fixes\n\n* clear subscript/superscript in Clear Formatting and add Ctrl+=/Ctrl+Shift+= shortcuts ([b605d27](https://github.com/MintOcha/BetterOneNote/commit/b605d27869d19780e2b9004e7c011e6110762541))",
+  "download_url": "https://github.com/MintOcha/BetterOneNote/releases/download/v1.4.1/patches-1.4.1.mpp",
   "signature_download_url": "",
-  "version": "1.4.0"
+  "version": "1.4.1"
 }
