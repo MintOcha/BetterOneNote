@@ -1,4 +1,5 @@
 <div align="center">
+  <a id="top"></a>
   <img src="assets/icon.png" alt="BetterOneNote icon" width="160">
 </div>
 
@@ -73,7 +74,7 @@ on Android OneNote you mostly… couldn't. this is the part i wanted most.
 
 bold actually looks selected now (purple glow), same for italic/underline/strikethrough. font color and highlight are multi-tone, there's one-tap date/time, zoom −/100%/+, new page, share as plain text, and sharper PDF printouts up to 2.5× (capped so it doesn't eat all your memory).
 
-all the buttons in the bar are wired up — more formatting, bullets, alignment, styles, none of that dead-button stuff. the font color icon also follows what you're actually typing in, instead of sticking on whatever you picked last.
+all the buttons in the bar are wired up — more formatting, bullets, alignment, styles, none of that dead-button stuff. the font picker has live search, the ribbon shows your current font size live, and tapping it opens a compact horizontal glass bar with a 15-stop Word/OneNote slider (`8`–`72`), `−`/`+` 1pt nudges, and tap-to-type custom sizes (like `10.5` or `13`). the font color icon also follows what you're actually typing in, instead of sticking on whatever you picked last.
 
 and the keyboard shortcuts iPadOS has but Android OneNote just… disables:
 
@@ -84,14 +85,6 @@ and the keyboard shortcuts iPadOS has but Android OneNote just… disables:
 | `Ctrl+L` / `Ctrl+E` / `Ctrl+R` | Align left / center / right |
 | `Ctrl+Shift+X` | Strikethrough |
 | `Ctrl+Shift+N` | Clear formatting |
-
-same thing, button-side:
-
-| Pill button | Key |
-|---|---|
-| **B** / *I* / U / S | `Ctrl+B` / `Ctrl+I` / `Ctrl+U` / `Ctrl+Shift+X` |
-| bullets / numbers / to-do | `Ctrl+.` / `Ctrl+/` / `Ctrl+1` |
-| align left / center / right | `Ctrl+L` / `Ctrl+E` / `Ctrl+R` |
 
 there's no "BetterOneNote Studio" popup menu either. the toggles got injected into OneNote's own Settings screen, including stylus-only drawing, which is where that setting lives on iPad anyway.
 
@@ -137,7 +130,8 @@ ruler, equation editor, ink-to-math. i don't use them, most people don't, and ha
 | **Table creation** | ⚠️ Fixed 2×2 only | ✅ Grid picker | ✅ **6×8 drag grid**, `2×2`/`3×3`/`4×4` presets, Header row |
 | **Table editing on tablet** | ❌ No Table tab | ✅ | ✅ **Full contextual `Table` tab** (rows, cols, 20-color shading, borders, delete) |
 | **Hardware keyboard shortcuts** | ❌ Disabled | ✅ | ✅ **`Ctrl+B/I/U`**, lists (`Ctrl+.`/`/`/`1`), align (`Ctrl+L/E/R`), strike, clear |
-| **Live formatting state** | ⚠️ Barely visible | ✅ | ✅ **Purple active glow** + live cursor font/highlight color |
+| **Live formatting state** | ⚠️ Barely visible | ✅ | ✅ **Purple active glow** + live cursor font size & color |
+| **Font & size pickers** | ⚠️ Cramped vertical lists | ✅ | ✅ **Searchable fonts** + horizontal 15-stop size slider & custom pt input |
 | **Custom pens & highlighters** | ❌ Fixed 4 pens + 2 highlighters | ✅ | ✅ **Unlimited** custom presets (16 colors × 5 widths, reorderable) |
 | **Stylus-only drawing** | ⚠️ Missing on many tablets | ✅ | ✅ Native Settings toggle (finger pans, stylus inks) |
 | **Sync status indicator** | ❌ Buried in menus | ✅ | ✅ **Live toolbar cloud** + tap-to-sync |
@@ -160,7 +154,7 @@ Manual source URL: `https://github.com/MintOcha/BetterOneNote`
 
 ```bash
 java -jar morphe-desktop-2.6.3-all.jar patch \
-  --patches patches-1.0.0.mpp \
+  --patches patches-*.mpp \
   -o onenote-better.apk \
   base.apk
 ```
@@ -198,7 +192,7 @@ GITHUB_TOKEN="$(gh auth token)" \
 ./gradlew buildAndroid generatePatchesList
 ```
 
-Architecture: 1–5 line smali hooks matched by bytecode fingerprints in `patches/`, delegating to normal Java extension classes in `extensions/` (`BetterRibbon`, `BetterPageBridge`, `TablePopups`, `PenPresets`, `GlassIcons`, `LiquidGlassDrawable`, `BetterChrome`, `BetterCanvas`, `NonRootSpoof`).
+Architecture: 1–5 line smali hooks matched by bytecode fingerprints in `patches/`, delegating to normal Java extension classes in `extensions/` (`BetterRibbon`, `BetterPageBridge`, `FontSizePopup`, `TablePopups`, `PenPresets`, `GlassIcons`, `LiquidGlassDrawable`, `BetterChrome`, `BetterCanvas`, `NonRootSpoof`).
 
 ## 📋 Patches index
 
@@ -225,6 +219,6 @@ GPL-3.0 — see [`LICENSE`](LICENSE). BetterOneNote is a community patch project
 
 **the right way to use OneNote** ⭐
 
-[⬆ back to top](#betteronenote)
+[⬆ back to top](#top)
 
 </div>
