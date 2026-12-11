@@ -1120,14 +1120,17 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
             BetterPageBridge.toggleSubscript();
             dismissPopup();
         });
+        sub.setTooltipText("Subscript (Ctrl+=)");
         Button sup = makeMoreFmtBtn("x²  Superscript", (flags & BetterPageBridge.FMT_SUPERSCRIPT) != 0, dark, fg, v -> {
             BetterPageBridge.toggleSuperscript();
             dismissPopup();
         });
+        sup.setTooltipText("Superscript (Ctrl+Shift+=)");
         Button clear = makeMoreFmtBtn("Aₓ  Clear", false, dark, fg, v -> {
             BetterPageBridge.clearFormatting();
             dismissPopup();
         });
+        clear.setTooltipText("Clear formatting (Ctrl+Shift+N)");
 
         root.addView(sub, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(34)));
         addDivider(root);

@@ -84,6 +84,7 @@ and the keyboard shortcuts iPadOS has but Android OneNote just… disables:
 | `Ctrl+.` / `Ctrl+/` / `Ctrl+1` | Bulleted / Numbered / To-do list |
 | `Ctrl+L` / `Ctrl+E` / `Ctrl+R` | Align left / center / right |
 | `Ctrl+Shift+X` | Strikethrough |
+| `Ctrl+=` / `Ctrl+Shift+=` | Subscript / Superscript |
 | `Ctrl+Shift+N` | Clear formatting |
 
 there's no "BetterOneNote Studio" popup menu either. the toggles got injected into OneNote's own Settings screen, including stylus-only drawing, which is where that setting lives on iPad anyway.

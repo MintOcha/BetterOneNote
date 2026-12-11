@@ -223,6 +223,9 @@ public final class BetterPageBridge {
                 case KeyEvent.KEYCODE_R:
                     if (fire) alignRight();
                     return true;
+                case KeyEvent.KEYCODE_EQUALS:
+                    if (fire) toggleSubscript();
+                    return true;
                 default:
                     return false;
             }
@@ -233,6 +236,10 @@ public final class BetterPageBridge {
                     return true;
                 case KeyEvent.KEYCODE_N:
                     if (fire) clearFormatting();
+                    return true;
+                case KeyEvent.KEYCODE_EQUALS:
+                case KeyEvent.KEYCODE_PLUS:
+                    if (fire) toggleSuperscript();
                     return true;
                 default:
                     return false;
@@ -494,9 +501,37 @@ public final class BetterPageBridge {
         notifyListeners();
     }
 
-    public static void toggleSubscript() { callEditVoid("toggleSubscript"); }
-    public static void toggleSuperscript() { callEditVoid("toggleSuperscript"); }
-    public static void clearFormatting() { callEditVoid("clearFormatting"); }
+    public static void toggleSubscript() {
+        callEditVoid("toggleSubscript");
+        boolean next = (textFormatFlags & FMT_SUBSCRIPT) == 0;
+        textFormatFlags = next
+            ? ((textFormatFlags | FMT_SUBSCRIPT) & ~FMT_SUPERSCRIPT)
+            : (textFormatFlags & ~FMT_SUBSCRIPT);
+        notifyListeners();
+    }
+
+    public static void toggleSuperscript() {
+        callEditVoid("toggleSuperscript");
+        boolean next = (textFormatFlags & FMT_SUPERSCRIPT) == 0;
+        textFormatFlags = next
+            ? ((textFormatFlags | FMT_SUPERSCRIPT) & ~FMT_SUBSCRIPT)
+            : (textFormatFlags & ~FMT_SUPERSCRIPT);
+        notifyListeners();
+    }
+
+    public static void clearFormatting() {
+        int flags = textFormatFlags;
+        callEditVoid("clearFormatting");
+        // OneNote's native clearFormatting leaves subscript/superscript active; clear them explicitly.
+        if ((flags & FMT_SUBSCRIPT) != 0) {
+            callVoid("toggleSubscript");
+        }
+        if ((flags & FMT_SUPERSCRIPT) != 0) {
+            callVoid("toggleSuperscript");
+        }
+        textFormatFlags &= ~(FMT_BOLD | FMT_ITALIC | FMT_UNDERLINE | FMT_STRIKETHROUGH | FMT_SUBSCRIPT | FMT_SUPERSCRIPT);
+        notifyListeners();
+    }
     public static void alignLeft() { callEditVoid("alignLeft"); }
     public static void alignCenter() { callEditVoid("alignCenter"); }
     public static void alignRight() { callEditVoid("alignRight"); }
