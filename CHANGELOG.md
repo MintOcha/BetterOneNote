@@ -1,3 +1,9 @@
+## [1.4.1](https://github.com/MintOcha/BetterOneNote/compare/v1.4.0...v1.4.1) (2026-12-11)
+
+### 🐛 Bug Fixes
+
+* clear subscript/superscript in Clear Formatting and add Ctrl+=/Ctrl+Shift+= shortcuts ([b605d27](https://github.com/MintOcha/BetterOneNote/commit/b605d27869d19780e2b9004e7c011e6110762541))
+
 ## [1.4.0](https://github.com/MintOcha/BetterOneNote/compare/v1.3.1...v1.4.0) (2026-12-11)
 
 ### ✨ New Features

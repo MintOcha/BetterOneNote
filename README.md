@@ -198,7 +198,7 @@ Architecture: 1–5 line smali hooks matched by bytecode fingerprints in `patche
 ## 📋 Patches index
 
 <!-- PATCHES_START -->
-> **[v1.4.0](https://github.com/MintOcha/BetterOneNote/releases/tag/v1.4.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**3 patches** across **1 app**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.4.1](https://github.com/MintOcha/BetterOneNote/releases/tag/v1.4.1)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**3 patches** across **1 app**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
