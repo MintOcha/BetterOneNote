@@ -206,11 +206,11 @@ Architecture: 1–5 line smali hooks matched by bytecode fingerprints in `patche
 ## 📋 Patches index
 
 <!-- PATCHES_START -->
-> **[v1.4.1](https://github.com/MintOcha/BetterOneNote/releases/tag/v1.4.1)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**3 patches** across **1 app**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.5.0](https://github.com/MintOcha/BetterOneNote/releases/tag/v1.5.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**4 patches** across **1 app**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
-| 1 | [**Microsoft OneNote**](PATCHES.md#microsoft-onenote-commicrosoftofficeonenote) | 3 | `16.0.20625.20126`, `16.0.20625.20070`, `16.0.19725.20156` | [`com.microsoft.office.onenote`](https://play.google.com/store/apps/details?id=com.microsoft.office.onenote) |
+| 1 | [**Microsoft OneNote**](PATCHES.md#microsoft-onenote-commicrosoftofficeonenote) | 4 | `16.0.20625.20126`, `16.0.20625.20070`, `16.0.19725.20156` | [`com.microsoft.office.onenote`](https://play.google.com/store/apps/details?id=com.microsoft.office.onenote) |
 <!-- PATCHES_END -->
 
 Full per-patch details: [`PATCHES.md`](PATCHES.md).
