@@ -179,18 +179,19 @@ public final class BetterChrome {
         if (prev != null && prev == key) return;
         appliedToolbarTintKey.put(activity, key);
 
-        int fg = dark ? 0xFFE8E8F0 : 0xFF1C1C22;
-        tintDrawableMethod(toolbar, "getNavigationIcon", fg);
-        tintDrawableMethod(toolbar, "getOverflowIcon", fg);
+        int iconFg = dark ? 0xFFE8E8F0 : 0xFF7719AA;
+        int textFg = dark ? 0xFFE8E8F0 : 0xFF1C1C22;
+        tintDrawableMethod(toolbar, "getNavigationIcon", iconFg);
+        tintDrawableMethod(toolbar, "getOverflowIcon", iconFg);
         if (menu != null) {
             for (int i = 0; i < menu.size(); i++) {
                 MenuItem item = menu.getItem(i);
                 if (item != null) {
-                    tintDrawable(item.getIcon(), fg);
+                    tintDrawable(item.getIcon(), iconFg);
                 }
             }
         }
-        tintNativeToolbarChildren(vg, fg);
+        tintNativeToolbarChildren(vg, iconFg, textFg);
     }
 
     private static void tintDrawableMethod(View toolbar, String getter, int color) {
@@ -207,23 +208,23 @@ public final class BetterChrome {
         d.mutate().setColorFilter(color, PorterDuff.Mode.SRC_IN);
     }
 
-    private static void tintNativeToolbarChildren(View v, int fg) {
+    private static void tintNativeToolbarChildren(View v, int iconFg, int textFg) {
         if (v == null || TAG_CUSTOM_TOOLBAR_VIEW.equals(v.getTag())) return;
         if (v instanceof ImageView) {
-            ((ImageView) v).setColorFilter(fg, PorterDuff.Mode.SRC_IN);
+            ((ImageView) v).setColorFilter(iconFg, PorterDuff.Mode.SRC_IN);
             return;
         }
         if (v instanceof TextView) {
             TextView tv = (TextView) v;
-            tv.setTextColor(fg);
-            for (Drawable d : tv.getCompoundDrawablesRelative()) tintDrawable(d, fg);
-            for (Drawable d : tv.getCompoundDrawables()) tintDrawable(d, fg);
+            tv.setTextColor(textFg);
+            for (Drawable d : tv.getCompoundDrawablesRelative()) tintDrawable(d, iconFg);
+            for (Drawable d : tv.getCompoundDrawables()) tintDrawable(d, iconFg);
             return;
         }
         if (v instanceof ViewGroup) {
             ViewGroup vg = (ViewGroup) v;
             for (int i = 0; i < vg.getChildCount(); i++) {
-                tintNativeToolbarChildren(vg.getChildAt(i), fg);
+                tintNativeToolbarChildren(vg.getChildAt(i), iconFg, textFg);
             }
         }
     }
