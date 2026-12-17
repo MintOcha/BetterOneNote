@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.res.Configuration;
+import java.lang.reflect.Method;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
@@ -370,7 +371,24 @@ public final class TablePopups {
         return p;
     }
 
+    private static volatile Method cachedOnmDarkModeMethod;
+    private static volatile boolean onmDarkModeLookupDone = false;
+
     static boolean isDark(Context ctx) {
+        try {
+            if (!onmDarkModeLookupDone) {
+                onmDarkModeLookupDone = true;
+                ClassLoader cl = ctx != null ? ctx.getClassLoader() : TablePopups.class.getClassLoader();
+                Class<?> cls = Class.forName("com.microsoft.office.onenote.ui.utils.ONMCommonUtils", false, cl);
+                cachedOnmDarkModeMethod = cls.getMethod("isDarkModeEnabled");
+            }
+            if (cachedOnmDarkModeMethod != null) {
+                Object res = cachedOnmDarkModeMethod.invoke(null);
+                if (res instanceof Boolean) {
+                    return (Boolean) res;
+                }
+            }
+        } catch (Throwable ignored) {}
         return (ctx.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
     }
 

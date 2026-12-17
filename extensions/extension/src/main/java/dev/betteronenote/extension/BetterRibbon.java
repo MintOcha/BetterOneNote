@@ -147,6 +147,7 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
 
         // --- 1. Centered Liquid Glass Tab Capsule (clean: Home | Insert | Draw | View | (Table) | ▴) ---
         this.topBarCluster = new LinearLayout(activity);
+        this.topBarCluster.setTag(BetterChrome.TAG_CUSTOM_TOOLBAR_VIEW);
         this.topBarCluster.setOrientation(LinearLayout.HORIZONTAL);
         this.topBarCluster.setGravity(Gravity.CENTER_VERTICAL);
 
@@ -184,6 +185,7 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
 
         // Live Sync Status button placed cleanly to the left of Search in Toolbar
         this.toolbarSyncBtn = makeToolbarSyncBtn();
+        this.toolbarSyncBtn.setTag(BetterChrome.TAG_CUSTOM_TOOLBAR_VIEW);
         this.toolbarSyncBtn.setOnClickListener(v -> {
             dismissSyncHoverPopup();
             dismissPopup();
