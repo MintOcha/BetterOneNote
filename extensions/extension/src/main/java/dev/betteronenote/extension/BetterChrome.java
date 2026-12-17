@@ -54,7 +54,6 @@ public final class BetterChrome {
 
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final WeakHashMap<Activity, Boolean> appliedDarkTheme = new WeakHashMap<>();
-    private static final WeakHashMap<Activity, Long> appliedToolbarTintKey = new WeakHashMap<>();
 
     // Non-blocking floating Liquid Glass progress pill state (replaces blocking ONMProgressDialog!)
     private static LinearLayout progressPillView;
@@ -67,53 +66,37 @@ public final class BetterChrome {
 
     public static void onActivityDestroyed(Activity activity) {
         appliedDarkTheme.remove(activity);
-        appliedToolbarTintKey.remove(activity);
         if (progressPillView != null && progressPillView.getContext() == activity) {
             removeProgressPillImmediate();
         }
     }
 
     /**
-     * Applies studio chrome ONCE per activity / dark-mode transition (zero per-layout churn),
-     * and keeps native Toolbar icons tinted for light/dark contrast as OneNote inflates menus.
+     * Applies studio chrome and continuously guards the top banner + native Toolbar icons
+     * against OneNote resetting them back to purple/white on fragment/page transitions.
      */
     public static void applyChrome(Activity activity) {
         if (activity == null) return;
         boolean dark = TablePopups.isDark(activity);
-        Boolean prev = appliedDarkTheme.get(activity);
-        if (prev != null && prev == dark) {
-            ensureToolbarIconsTinted(activity, dark);
-            return;
-        }
-        appliedDarkTheme.put(activity, dark);
-        appliedToolbarTintKey.remove(activity);
-
         int headerBg = dark ? DARK_HEADER : LIGHT_HEADER;
         int sidebarBg = dark ? DARK_SIDEBAR : LIGHT_SIDEBAR;
 
-        // 1. Unify Window status bar & navigation bar with the studio header + matching icon polarity
+        // Always enforce header banner color & native icon tinting (fast no-op when already applied;
+        // catches OneNote repainting the toolbar purple or replacing menu icons after navigation).
+        enforceHeaderBannerAndIcons(activity, dark, headerBg);
+
+        Boolean prev = appliedDarkTheme.get(activity);
+        if (prev != null && prev == dark) {
+            return;
+        }
+        appliedDarkTheme.put(activity, dark);
+
         Window w = activity.getWindow();
         if (w != null) {
-            w.setStatusBarColor(headerBg);
-            w.setNavigationBarColor(headerBg);
-            applySystemBarIconPolarity(w, !dark);
+            w.setNavigationBarColor(sidebarBg);
         }
 
-        // 2. Unify AppBarLayout & Toolbar into the exact same seamless surface
-        View appbar = BetterRibbon.byName(activity, "appbar");
-        if (appbar != null) {
-            appbar.setBackgroundColor(headerBg);
-            appbar.setElevation(0f);
-        }
-        View toolbar = BetterRibbon.byName(activity, "toolbar");
-        if (toolbar != null) {
-            toolbar.setBackgroundColor(headerBg);
-            toolbar.setElevation(0f);
-            polishToolbarTypography(toolbar);
-            ensureToolbarIconsTinted(activity, dark);
-        }
-
-        // 3. Clean flat sidebar surface (no rounded card peeking out behind ListViews!)
+        // Clean flat sidebar surface (no rounded card peeking out behind ListViews!)
         for (String idName : SIDEBAR_IDS) {
             View pane = BetterRibbon.byName(activity, idName);
             if (pane != null) {
@@ -122,8 +105,39 @@ public final class BetterChrome {
             }
         }
 
-        // 4. Floating rounded Liquid Glass sheet for the slide-over hamburger navigation drawer
+        // Floating rounded Liquid Glass sheet for the slide-over hamburger navigation drawer
         styleNavigationDrawer(activity, dark);
+    }
+
+    private static void enforceHeaderBannerAndIcons(Activity activity, boolean dark, int headerBg) {
+        Window w = activity.getWindow();
+        if (w != null && w.getStatusBarColor() != headerBg) {
+            w.setStatusBarColor(headerBg);
+            applySystemBarIconPolarity(w, !dark);
+        } else if (w != null && appliedDarkTheme.get(activity) == null) {
+            applySystemBarIconPolarity(w, !dark);
+        }
+
+        View appbar = BetterRibbon.byName(activity, "appbar");
+        if (appbar != null) {
+            ensureSolidBackground(appbar, headerBg);
+            if (appbar.getElevation() != 0f) appbar.setElevation(0f);
+        }
+        View toolbar = BetterRibbon.byName(activity, "toolbar");
+        if (toolbar != null) {
+            ensureSolidBackground(toolbar, headerBg);
+            if (toolbar.getElevation() != 0f) toolbar.setElevation(0f);
+            polishToolbarTypography(toolbar);
+            tintNativeToolbar(toolbar, dark);
+        }
+    }
+
+    private static void ensureSolidBackground(View v, int color) {
+        Drawable bg = v.getBackground();
+        if (bg instanceof ColorDrawable && ((ColorDrawable) bg).getColor() == color) {
+            return;
+        }
+        v.setBackgroundColor(color);
     }
 
     @SuppressWarnings("deprecation")
@@ -149,49 +163,37 @@ public final class BetterChrome {
 
     /**
      * Stock OneNote expects a dark purple Toolbar in Light Mode, so its native navigation,
-     * search, share, and overflow icons are hardcoded white. Tint them to match our header surface
-     * whenever the Toolbar's children, menu, or theme change.
+     * search, share, and overflow icons are hardcoded white. On our white Light Mode banner,
+     * tint every native toolbar icon to OneNote purple (#7719AA) and title text to charcoal (#1C1C22).
      */
-    private static void ensureToolbarIconsTinted(Activity activity, boolean dark) {
-        View toolbar = BetterRibbon.byName(activity, "toolbar");
+    private static void tintNativeToolbar(View toolbar, boolean dark) {
         if (!(toolbar instanceof ViewGroup)) return;
-        ViewGroup vg = (ViewGroup) toolbar;
-        int childCount = vg.getChildCount();
-        int nestedChildCount = 0;
-        for (int i = 0; i < childCount; i++) {
-            View c = vg.getChildAt(i);
-            if (c instanceof ViewGroup && !TAG_CUSTOM_TOOLBAR_VIEW.equals(c.getTag())) {
-                nestedChildCount += ((ViewGroup) c).getChildCount();
-            }
-        }
-        int menuCount = 0;
-        Menu menu = null;
+        int iconFg = dark ? 0xFFE8E8F0 : 0xFF7719AA;
+        int textFg = dark ? 0xFFE8E8F0 : 0xFF1C1C22;
+        ColorStateList iconTint = ColorStateList.valueOf(iconFg);
+
+        tintDrawableMethod(toolbar, "getNavigationIcon", iconFg);
+        tintDrawableMethod(toolbar, "getOverflowIcon", iconFg);
         try {
             Object m = toolbar.getClass().getMethod("getMenu").invoke(toolbar);
             if (m instanceof Menu) {
-                menu = (Menu) m;
-                menuCount = menu.size();
-            }
-        } catch (Throwable ignored) {}
-
-        long key = ((long) childCount << 25) | ((long) nestedChildCount << 13) | ((long) menuCount << 1) | (dark ? 1L : 0L);
-        Long prev = appliedToolbarTintKey.get(activity);
-        if (prev != null && prev == key) return;
-        appliedToolbarTintKey.put(activity, key);
-
-        int iconFg = dark ? 0xFFE8E8F0 : 0xFF7719AA;
-        int textFg = dark ? 0xFFE8E8F0 : 0xFF1C1C22;
-        tintDrawableMethod(toolbar, "getNavigationIcon", iconFg);
-        tintDrawableMethod(toolbar, "getOverflowIcon", iconFg);
-        if (menu != null) {
-            for (int i = 0; i < menu.size(); i++) {
-                MenuItem item = menu.getItem(i);
-                if (item != null) {
-                    tintDrawable(item.getIcon(), iconFg);
+                Menu menu = (Menu) m;
+                for (int i = 0; i < menu.size(); i++) {
+                    MenuItem item = menu.getItem(i);
+                    if (item != null) {
+                        if (Build.VERSION.SDK_INT >= 26) {
+                            item.setIconTintList(iconTint);
+                        }
+                        tintDrawable(item.getIcon(), iconFg);
+                        View actionView = item.getActionView();
+                        if (actionView != null) {
+                            tintNativeToolbarChildren(actionView, iconFg, iconTint, textFg);
+                        }
+                    }
                 }
             }
-        }
-        tintNativeToolbarChildren(vg, iconFg, textFg);
+        } catch (Throwable ignored) {}
+        tintNativeToolbarChildren((ViewGroup) toolbar, iconFg, iconTint, textFg);
     }
 
     private static void tintDrawableMethod(View toolbar, String getter, int color) {
@@ -205,18 +207,29 @@ public final class BetterChrome {
 
     private static void tintDrawable(Drawable d, int color) {
         if (d == null) return;
-        d.mutate().setColorFilter(color, PorterDuff.Mode.SRC_IN);
+        Drawable m = d.mutate();
+        m.setTintList(null);
+        m.setTint(color);
+        m.setColorFilter(color, PorterDuff.Mode.SRC_IN);
     }
 
-    private static void tintNativeToolbarChildren(View v, int iconFg, int textFg) {
+    private static void tintNativeToolbarChildren(View v, int iconFg, ColorStateList iconTint, int textFg) {
         if (v == null || TAG_CUSTOM_TOOLBAR_VIEW.equals(v.getTag())) return;
         if (v instanceof ImageView) {
-            ((ImageView) v).setColorFilter(iconFg, PorterDuff.Mode.SRC_IN);
+            ImageView iv = (ImageView) v;
+            iv.setImageTintList(iconTint);
+            iv.setColorFilter(iconFg, PorterDuff.Mode.SRC_IN);
+            tintDrawable(iv.getDrawable(), iconFg);
             return;
         }
         if (v instanceof TextView) {
             TextView tv = (TextView) v;
-            tv.setTextColor(textFg);
+            if (tv.getCurrentTextColor() != textFg) {
+                tv.setTextColor(textFg);
+            }
+            if (Build.VERSION.SDK_INT >= 23) {
+                tv.setCompoundDrawableTintList(iconTint);
+            }
             for (Drawable d : tv.getCompoundDrawablesRelative()) tintDrawable(d, iconFg);
             for (Drawable d : tv.getCompoundDrawables()) tintDrawable(d, iconFg);
             return;
@@ -224,7 +237,7 @@ public final class BetterChrome {
         if (v instanceof ViewGroup) {
             ViewGroup vg = (ViewGroup) v;
             for (int i = 0; i < vg.getChildCount(); i++) {
-                tintNativeToolbarChildren(vg.getChildAt(i), iconFg, textFg);
+                tintNativeToolbarChildren(vg.getChildAt(i), iconFg, iconTint, textFg);
             }
         }
     }

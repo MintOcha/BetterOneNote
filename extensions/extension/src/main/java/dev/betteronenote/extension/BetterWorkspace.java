@@ -2,6 +2,7 @@ package dev.betteronenote.extension;
 
 import android.app.Activity;
 import android.app.Application;
+import android.content.Context;
 import android.os.Bundle;
 import android.preference.Preference;
 import android.preference.PreferenceActivity;
@@ -9,6 +10,7 @@ import android.preference.PreferenceGroup;
 import android.preference.SwitchPreference;
 import android.view.View;
 import android.view.ViewTreeObserver;
+import android.widget.TextView;
 import java.lang.ref.WeakReference;
 import java.util.WeakHashMap;
 
@@ -53,6 +55,8 @@ public final class BetterWorkspace implements Application.ActivityLifecycleCallb
             }
             if (ribbon != null) {
                 ribbon.update();
+            } else {
+                BetterChrome.applyChrome(activity);
             }
         }
 
@@ -134,7 +138,7 @@ public final class BetterWorkspace implements Application.ActivityLifecycleCallb
             PreferenceGroup group = (PreferenceGroup) target;
 
             if (group.findPreference("setting_stylus_only_drawing") == null) {
-                SwitchPreference stylus = new SwitchPreference(act);
+                SwitchPreference stylus = new ThemedSwitchPreference(act);
                 stylus.setKey("setting_stylus_only_drawing");
                 stylus.setPersistent(false);
                 stylus.setTitle("Draw with stylus only");
@@ -149,7 +153,7 @@ public final class BetterWorkspace implements Application.ActivityLifecycleCallb
             }
 
             if (group.findPreference("setting_sharper_pdf_printouts") == null) {
-                SwitchPreference pdf = new SwitchPreference(act);
+                SwitchPreference pdf = new ThemedSwitchPreference(act);
                 pdf.setKey("setting_sharper_pdf_printouts");
                 pdf.setPersistent(false);
                 pdf.setTitle("High-resolution PDF printouts");
@@ -163,6 +167,29 @@ public final class BetterWorkspace implements Application.ActivityLifecycleCallb
                 group.addPreference(pdf);
             }
         } catch (Throwable ignored) {}
+    }
+
+    @SuppressWarnings("deprecation")
+    private static final class ThemedSwitchPreference extends SwitchPreference {
+        ThemedSwitchPreference(Context context) {
+            super(context);
+        }
+
+        @Override
+        protected void onBindView(View view) {
+            super.onBindView(view);
+            boolean dark = TablePopups.isDark(getContext());
+            int titleColor = dark ? 0xFFF2F2F8 : 0xFF1A1A20;
+            int summaryColor = dark ? 0xFFA2A2B2 : 0xFF606070;
+            View title = view.findViewById(android.R.id.title);
+            if (title instanceof TextView) {
+                ((TextView) title).setTextColor(titleColor);
+            }
+            View summary = view.findViewById(android.R.id.summary);
+            if (summary instanceof TextView) {
+                ((TextView) summary).setTextColor(summaryColor);
+            }
+        }
     }
 
     @Override public void onActivityPaused(Activity activity) {}
