@@ -12,6 +12,10 @@ public final class BetterSettings {
     private static final String KEY_ACCENT_COLOR = "accent_color";
     private static final String KEY_LIQUID_GLASS = "liquid_glass_enabled";
     private static final String KEY_HEADER_STYLE = "header_style";
+    private static final String KEY_HEADER_COLOR = "header_solid_color";
+    private static final String KEY_BANNER_ENABLED = "banner_enabled";
+    private static final String KEY_BANNER_POS_Y = "banner_pos_y";
+    private static final String KEY_BANNER_SCRIM = "banner_scrim";
 
     private static volatile SharedPreferences prefs;
     private static volatile Context appContext;
@@ -89,5 +93,39 @@ public final class BetterSettings {
 
     public static void setHeaderStyle(int style) {
         if (prefs != null) prefs.edit().putInt(KEY_HEADER_STYLE, style).apply();
+    }
+
+    public static int headerColor() {
+        return prefs != null ? prefs.getInt(KEY_HEADER_COLOR, BetterTheme.DEFAULT_ACCENT) : BetterTheme.DEFAULT_ACCENT;
+    }
+
+    public static void setHeaderColor(int argb) {
+        if (prefs != null) prefs.edit().putInt(KEY_HEADER_COLOR, argb | 0xFF000000).apply();
+    }
+
+    public static boolean bannerEnabled() {
+        return prefs != null && prefs.getBoolean(KEY_BANNER_ENABLED, false);
+    }
+
+    public static void setBannerEnabled(boolean enabled) {
+        if (prefs != null) prefs.edit().putBoolean(KEY_BANNER_ENABLED, enabled).apply();
+    }
+
+    /** 0..100 vertical focal point for banner center-crop (default 50). */
+    public static int bannerPosY() {
+        return prefs != null ? prefs.getInt(KEY_BANNER_POS_Y, 50) : 50;
+    }
+
+    public static void setBannerPosY(int pct) {
+        if (prefs != null) prefs.edit().putInt(KEY_BANNER_POS_Y, Math.max(0, Math.min(100, pct))).apply();
+    }
+
+    /** 0..65 dark scrim percentage over banner for icon legibility (default 22). */
+    public static int bannerScrim() {
+        return prefs != null ? prefs.getInt(KEY_BANNER_SCRIM, 22) : 22;
+    }
+
+    public static void setBannerScrim(int pct) {
+        if (prefs != null) prefs.edit().putInt(KEY_BANNER_SCRIM, Math.max(0, Math.min(65, pct))).apply();
     }
 }

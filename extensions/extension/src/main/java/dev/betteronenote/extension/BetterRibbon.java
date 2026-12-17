@@ -256,7 +256,9 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
             cachedThemeVersion = curThemeVer;
             cachedTabInitialized = false;
             cachedVisInitialized = false;
+            cachedSyncState = -1;
             applyTheme();
+            updateSyncIcon(BetterPageBridge.getSyncState());
             rebuildToolRow(false);
         }
         updateTabButtons();
@@ -361,7 +363,7 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
         }
         toolbarSyncBtn.setRotation(0f);
 
-        Drawable d = FluentIcons.createSyncIcon(activity, state, 21, dark);
+        Drawable d = FluentIcons.createSyncIcon(activity, state, 21, dark, BetterTheme.toolbarIcon(activity, dark));
         toolbarSyncBtn.setCompoundDrawablesRelative(d, null, null, null);
 
         // Only spin the Fluent circular sync arrows during active sync — NEVER rotate a cloud!

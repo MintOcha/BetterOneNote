@@ -344,6 +344,8 @@ public final class TablePopups {
         Button b = new Button(ctx);
         b.setText(text);
         b.setAllCaps(false);
+        b.setSingleLine(true);
+        b.setMaxLines(1);
         b.setTextColor(textColor);
         b.setTextSize(12.5f);
         b.setMinWidth(0);

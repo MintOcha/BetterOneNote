@@ -99,7 +99,7 @@ public final class BetterChrome {
         Window w = activity.getWindow();
         if (w != null) {
             w.setNavigationBarColor(sidebarBg);
-            applySystemBarIconPolarity(w, BetterTheme.lightStatusBarIcons(dark));
+            applySystemBarIconPolarity(w, BetterTheme.lightStatusBarIcons(activity, dark));
         }
 
         // Clean flat sidebar surface (no rounded card peeking out behind ListViews!)
@@ -116,25 +116,63 @@ public final class BetterChrome {
     }
 
     private static void enforceHeaderBannerAndIcons(Activity activity, boolean dark, int headerBg) {
+        boolean hasBanner = BetterTheme.hasActiveBanner(activity);
+        int statusBg = BetterTheme.statusBarBg(activity, dark);
         Window w = activity.getWindow();
-        if (w != null && w.getStatusBarColor() != headerBg) {
-            w.setStatusBarColor(headerBg);
-            applySystemBarIconPolarity(w, BetterTheme.lightStatusBarIcons(dark));
-        } else if (w != null && appliedDarkTheme.get(activity) == null) {
-            applySystemBarIconPolarity(w, BetterTheme.lightStatusBarIcons(dark));
+        if (w != null) {
+            if (w.getStatusBarColor() != statusBg) {
+                w.setStatusBarColor(statusBg);
+                applySystemBarIconPolarity(w, BetterTheme.lightStatusBarIcons(activity, dark));
+            } else if (appliedDarkTheme.get(activity) == null) {
+                applySystemBarIconPolarity(w, BetterTheme.lightStatusBarIcons(activity, dark));
+            }
+            // On Android 15+ edge-to-edge, statusBarColor is transparent and the status bar inset
+            // reveals the decor / root background behind appbar. Match it so there's no white gap.
+            View decor = w.getDecorView();
+            if (decor != null) ensureSolidBackground(decor, statusBg);
         }
+        View content = activity.findViewById(android.R.id.content);
+        if (content != null) ensureSolidBackground(content, statusBg);
 
         View appbar = BetterRibbon.byName(activity, "appbar");
-        if (appbar != null) {
-            ensureSolidBackground(appbar, headerBg);
-            if (appbar.getElevation() != 0f) appbar.setElevation(0f);
-        }
         View toolbar = BetterRibbon.byName(activity, "toolbar");
-        if (toolbar != null) {
-            ensureSolidBackground(toolbar, headerBg);
-            if (toolbar.getElevation() != 0f) toolbar.setElevation(0f);
-            polishToolbarTypography(toolbar);
-            tintNativeToolbar(toolbar, dark);
+        if (appbar != null && appbar.getParent() instanceof View) {
+            ensureSolidBackground((View) appbar.getParent(), statusBg);
+        }
+
+        if (hasBanner) {
+            int ver = BetterTheme.version();
+            if (appbar != null) {
+                Drawable cur = appbar.getBackground();
+                if (!(cur instanceof BetterTheme.BannerDrawable) || ((BetterTheme.BannerDrawable) cur).version != ver) {
+                    appbar.setBackground(BetterTheme.createBannerDrawable(activity));
+                }
+                if (appbar.getElevation() != 0f) appbar.setElevation(0f);
+            }
+            if (toolbar != null) {
+                if (appbar != null) {
+                    ensureSolidBackground(toolbar, Color.TRANSPARENT);
+                } else {
+                    Drawable cur = toolbar.getBackground();
+                    if (!(cur instanceof BetterTheme.BannerDrawable) || ((BetterTheme.BannerDrawable) cur).version != ver) {
+                        toolbar.setBackground(BetterTheme.createBannerDrawable(activity));
+                    }
+                }
+                if (toolbar.getElevation() != 0f) toolbar.setElevation(0f);
+                polishToolbarTypography(toolbar);
+                tintNativeToolbar(activity, toolbar, dark);
+            }
+        } else {
+            if (appbar != null) {
+                ensureSolidBackground(appbar, headerBg);
+                if (appbar.getElevation() != 0f) appbar.setElevation(0f);
+            }
+            if (toolbar != null) {
+                ensureSolidBackground(toolbar, headerBg);
+                if (toolbar.getElevation() != 0f) toolbar.setElevation(0f);
+                polishToolbarTypography(toolbar);
+                tintNativeToolbar(activity, toolbar, dark);
+            }
         }
     }
 
@@ -172,10 +210,10 @@ public final class BetterChrome {
      * search, share, and overflow icons are hardcoded white. On our white Light Mode banner,
      * tint every native toolbar icon to OneNote purple (#7719AA) and title text to charcoal (#1C1C22).
      */
-    private static void tintNativeToolbar(View toolbar, boolean dark) {
+    private static void tintNativeToolbar(Activity activity, View toolbar, boolean dark) {
         if (!(toolbar instanceof ViewGroup)) return;
-        int iconFg = BetterTheme.toolbarIcon(dark);
-        int textFg = BetterTheme.toolbarText(dark);
+        int iconFg = BetterTheme.toolbarIcon(activity, dark);
+        int textFg = BetterTheme.toolbarText(activity, dark);
         ColorStateList iconTint = ColorStateList.valueOf(iconFg);
 
         tintDrawableMethod(toolbar, "getNavigationIcon", iconFg);
