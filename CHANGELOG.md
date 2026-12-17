@@ -1,3 +1,9 @@
+## [1.5.3](https://github.com/MintOcha/BetterOneNote/compare/v1.5.2...v1.5.3) (2026-12-17)
+
+### 🐛 Bug Fixes
+
+* tint Light Mode toolbar icons OneNote purple ([c6894dc](https://github.com/MintOcha/BetterOneNote/commit/c6894dc022bc28c3ba292e115652dfee76bbe711))
+
 ## [1.5.2](https://github.com/MintOcha/BetterOneNote/compare/v1.5.1...v1.5.2) (2026-12-17)
 
 ### 🐛 Bug Fixes
