@@ -22,22 +22,22 @@ public final class SyncStatusPopup {
 
     public static PopupWindow show(Activity activity, View anchor) {
         boolean dark = BetterTheme.isDark(activity);
-        int fg = dark ? 0xFFF3F3F8 : 0xFF1A1A20;
-        int muted = dark ? 0xFFA2A2B2 : 0xFF606070;
-        int chipBg = dark ? 0x26FFFFFF : 0x12000000;
-        int chipBorder = dark ? 0x33FFFFFF : 0x22000000;
+        int fg = BetterTheme.textPrimary(dark);
+        int muted = BetterTheme.textSecondary(dark);
+        int chipBg = BetterTheme.controlFill(dark);
+        int chipBorder = BetterTheme.controlBorder(dark);
         int accent = BetterTheme.accent(dark);
 
-        int cardW = TablePopups.dp(activity, 304);
-        int padH = TablePopups.dp(activity, 14);
-        int padV = TablePopups.dp(activity, 12);
+        int cardW = BetterTheme.dp(activity, 304);
+        int padH = BetterTheme.dp(activity, 14);
+        int padV = BetterTheme.dp(activity, 12);
 
         LinearLayout root = new LinearLayout(activity);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(padH, padV, padH, padV);
         root.setBackground(new LiquidGlassDrawable(activity, dark, LiquidGlassDrawable.Variant.POPUP, 16f));
         root.setClipToOutline(true);
-        root.setElevation(TablePopups.dp(activity, 14));
+        root.setElevation(BetterTheme.dp(activity, 14));
 
         // Header: Fluent icon + headline
         LinearLayout header = new LinearLayout(activity);
@@ -45,9 +45,9 @@ public final class SyncStatusPopup {
         header.setGravity(Gravity.CENTER_VERTICAL);
 
         ImageView iconView = new ImageView(activity);
-        int iconPx = TablePopups.dp(activity, 20);
+        int iconPx = BetterTheme.dp(activity, 20);
         LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(iconPx, iconPx);
-        iconLp.setMarginEnd(TablePopups.dp(activity, 8));
+        iconLp.setMarginEnd(BetterTheme.dp(activity, 8));
         header.addView(iconView, iconLp);
 
         TextView headlineView = new TextView(activity);
@@ -55,20 +55,20 @@ public final class SyncStatusPopup {
         headlineView.setTextSize(15f);
         headlineView.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
         header.addView(headlineView, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        root.addView(header, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, TablePopups.dp(activity, 4)));
+        root.addView(header, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, BetterTheme.dp(activity, 4)));
 
         // Location + last synced metadata
         TextView metaView = new TextView(activity);
         metaView.setTextColor(muted);
         metaView.setTextSize(11.5f);
-        root.addView(metaView, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, TablePopups.dp(activity, 8)));
+        root.addView(metaView, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, BetterTheme.dp(activity, 8)));
 
         // Explanation / error reason
         TextView detailView = new TextView(activity);
         detailView.setTextColor(fg);
         detailView.setTextSize(13f);
         detailView.setLineSpacing(0f, 1.18f);
-        root.addView(detailView, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, TablePopups.dp(activity, 12)));
+        root.addView(detailView, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, BetterTheme.dp(activity, 12)));
 
         // Action buttons (strictly single-line so "Retry Sync" never wraps!)
         LinearLayout actions = new LinearLayout(activity);
@@ -76,27 +76,27 @@ public final class SyncStatusPopup {
         actions.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
 
         Button detailsBtn = TablePopups.chipButton(activity, "Details", fg, chipBg, chipBorder);
-        LinearLayout.LayoutParams detailsLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, TablePopups.dp(activity, 36));
-        detailsLp.setMarginEnd(TablePopups.dp(activity, 8));
+        LinearLayout.LayoutParams detailsLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, BetterTheme.dp(activity, 36));
+        detailsLp.setMarginEnd(BetterTheme.dp(activity, 8));
         actions.addView(detailsBtn, detailsLp);
 
         Button syncBtn = TablePopups.chipButton(activity, "Sync Now", BetterTheme.onAccent(dark), accent, accent);
         syncBtn.setTypeface(Typeface.DEFAULT_BOLD);
-        actions.addView(syncBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, TablePopups.dp(activity, 36)));
+        actions.addView(syncBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, BetterTheme.dp(activity, 36)));
 
         root.addView(actions, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         final PopupWindow popup = new PopupWindow(root, cardW, ViewGroup.LayoutParams.WRAP_CONTENT, true);
         popup.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         popup.setOutsideTouchable(true);
-        popup.setElevation(TablePopups.dp(activity, 14));
+        popup.setElevation(BetterTheme.dp(activity, 14));
 
         final String[] notebookIdHolder = {null};
         final Runnable render = () -> {
             BetterPageBridge.SyncSnapshot snap = BetterPageBridge.getSyncSnapshot(activity);
             notebookIdHolder[0] = snap.notebookObjectId;
 
-            iconView.setImageDrawable(FluentIcons.createSyncIcon(activity, snap.state, 20, dark));
+            iconView.setImageDrawable(AppIcons.createSyncIcon(activity, snap.state, 20, dark));
             headlineView.setText(snap.headline);
 
             StringBuilder meta = new StringBuilder();

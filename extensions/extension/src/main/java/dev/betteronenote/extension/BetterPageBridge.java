@@ -1,5 +1,6 @@
 package dev.betteronenote.extension;
 
+import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.net.ConnectivityManager;
@@ -826,7 +827,43 @@ public final class BetterPageBridge {
     public static void zoomToNormal() { callVoid("zoomToNormal"); }
     public static void enterInkMode() { callVoid("enterInkMode"); }
     public static void exitInkMode() { callVoid("exitInkMode"); }
-    public static void sharePageAsPlainText() { callVoid("sharePageAsPlainText"); }
+
+    /**
+     * Opens OneNote's own Share sheet (PDF / plain text / link). The native page view model only
+     * emits a share once its share controller is registered, which the canvas fragment does when
+     * IONMCanvasOptionsCallbacks.w0() launches the share dialog.
+     */
+    public static void sharePage() {
+        if (openNativeShareOptions()) return;
+        callVoid("sharePageAsPlainText");
+    }
+
+    private static boolean openNativeShareOptions() {
+        Activity activity = BetterWorkspace.getTopActivity();
+        if (activity == null) return false;
+        try {
+            Object fm = tryInvokeObj(activity, "getSupportFragmentManager");
+            if (fm == null) fm = tryInvokeObj(activity, "getFragmentManager");
+            if (fm == null) return false;
+            Object fragments = tryInvokeObj(fm, "getFragments");
+            if (!(fragments instanceof Iterable)) return false;
+            ClassLoader cl = activity.getClassLoader();
+            Class<?> callbacks = Class.forName(
+                "com.microsoft.office.onenote.ui.canvas.IONMCanvasOptionsCallbacks", false, cl);
+            for (Object fragment : (Iterable<?>) fragments) {
+                if (fragment == null || !callbacks.isInstance(fragment)) continue;
+                Method method = fragment.getClass().getMethod("w0");
+                try {
+                    method.setAccessible(true);
+                } catch (Throwable ignored) {}
+                method.invoke(fragment);
+                return true;
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "openNativeShareOptions failed", t);
+        }
+        return false;
+    }
 
     // Points, in the same string form as OneNote's size list (e.g. "10.5").
     public static void setFontSize(String points) {

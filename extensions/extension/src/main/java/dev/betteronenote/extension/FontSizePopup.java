@@ -41,25 +41,25 @@ public final class FontSizePopup {
     private FontSizePopup() {}
 
     public static PopupWindow show(Activity activity, View anchor) {
-        boolean dark = TablePopups.isDark(activity);
-        int fg = dark ? 0xFFF3F3F8 : 0xFF1A1A20;
-        int muted = dark ? 0xFF8E8E9E : 0xFF6B6B7A;
-        int wellBg = dark ? 0x1EFFFFFF : 0x0D000000;
-        int wellBorder = dark ? 0x2AFFFFFF : 0x1A000000;
+        boolean dark = BetterTheme.isDark(activity);
+        int fg = BetterTheme.textPrimary(dark);
+        int muted = BetterTheme.textSecondary(dark);
+        int wellBg = BetterTheme.wellFill(dark);
+        int wellBorder = BetterTheme.wellBorder(dark);
         int accent = BetterTheme.accent(dark);
 
         float initial = parsePoints(BetterPageBridge.getFontSize(), DEFAULT_SIZE);
         final float[] currentSize = {initial};
 
-        int cardW = TablePopups.dp(activity, 324);
-        int padH = TablePopups.dp(activity, 14);
-        int padV = TablePopups.dp(activity, 12);
+        int cardW = BetterTheme.dp(activity, 324);
+        int padH = BetterTheme.dp(activity, 14);
+        int padV = BetterTheme.dp(activity, 12);
 
         LinearLayout root = new LinearLayout(activity);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(padH, padV, padH, TablePopups.dp(activity, 10));
+        root.setPadding(padH, padV, padH, BetterTheme.dp(activity, 10));
         root.setBackground(new LiquidGlassDrawable(activity, dark, LiquidGlassDrawable.Variant.POPUP, 18f));
-        root.setElevation(TablePopups.dp(activity, 14));
+        root.setElevation(BetterTheme.dp(activity, 14));
         // Prevent EditText from auto-focusing and popping the soft keyboard on open.
         root.setFocusable(true);
         root.setFocusableInTouchMode(true);
@@ -67,7 +67,7 @@ public final class FontSizePopup {
         final PopupWindow popup = new PopupWindow(root, cardW, ViewGroup.LayoutParams.WRAP_CONTENT, true);
         popup.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         popup.setOutsideTouchable(true);
-        popup.setElevation(TablePopups.dp(activity, 14));
+        popup.setElevation(BetterTheme.dp(activity, 14));
         popup.setInputMethodMode(PopupWindow.INPUT_METHOD_NEEDED);
 
         // --- 1. Hero Stepper Row: [ − ]   [ 14 pt ]   [ + ] ---
@@ -81,8 +81,8 @@ public final class FontSizePopup {
         LinearLayout readoutPill = new LinearLayout(activity);
         readoutPill.setOrientation(LinearLayout.HORIZONTAL);
         readoutPill.setGravity(Gravity.CENTER);
-        readoutPill.setBackground(TablePopups.roundedBox(wellBg, wellBorder, TablePopups.dp(activity, 12), TablePopups.dp(activity, 1)));
-        readoutPill.setPadding(TablePopups.dp(activity, 12), 0, TablePopups.dp(activity, 12), 0);
+        readoutPill.setBackground(TablePopups.roundedBox(wellBg, wellBorder, BetterTheme.dp(activity, 12), BetterTheme.dp(activity, 1)));
+        readoutPill.setPadding(BetterTheme.dp(activity, 12), 0, BetterTheme.dp(activity, 12), 0);
 
         EditText sizeInput = new EditText(activity);
         sizeInput.setText(formatPoints(initial));
@@ -94,7 +94,7 @@ public final class FontSizePopup {
         sizeInput.setSingleLine(true);
         sizeInput.setBackground(null);
         sizeInput.setPadding(0, 0, 0, 0);
-        sizeInput.setMinWidth(TablePopups.dp(activity, 36));
+        sizeInput.setMinWidth(BetterTheme.dp(activity, 36));
         sizeInput.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
         sizeInput.setImeOptions(EditorInfo.IME_ACTION_DONE);
         sizeInput.setSelectAllOnFocus(true);
@@ -106,8 +106,8 @@ public final class FontSizePopup {
         unitLbl.setTextSize(12.5f);
         unitLbl.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         LinearLayout.LayoutParams unitLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        unitLp.setMarginStart(TablePopups.dp(activity, 3));
-        unitLp.topMargin = TablePopups.dp(activity, 3);
+        unitLp.setMarginStart(BetterTheme.dp(activity, 3));
+        unitLp.topMargin = BetterTheme.dp(activity, 3);
 
         readoutPill.addView(sizeInput, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         readoutPill.addView(unitLbl, unitLp);
@@ -118,14 +118,14 @@ public final class FontSizePopup {
             if (imm != null) imm.showSoftInput(sizeInput, InputMethodManager.SHOW_IMPLICIT);
         });
 
-        int stepW = TablePopups.dp(activity, 42);
-        int heroH = TablePopups.dp(activity, 38);
+        int stepW = BetterTheme.dp(activity, 42);
+        int heroH = BetterTheme.dp(activity, 38);
         heroRow.addView(minusBtn, new LinearLayout.LayoutParams(stepW, heroH));
         LinearLayout.LayoutParams readoutLp = new LinearLayout.LayoutParams(0, heroH, 1f);
-        readoutLp.setMargins(TablePopups.dp(activity, 8), 0, TablePopups.dp(activity, 8), 0);
+        readoutLp.setMargins(BetterTheme.dp(activity, 8), 0, BetterTheme.dp(activity, 8), 0);
         heroRow.addView(readoutPill, readoutLp);
         heroRow.addView(plusBtn, new LinearLayout.LayoutParams(stepW, heroH));
-        root.addView(heroRow, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, TablePopups.dp(activity, 10)));
+        root.addView(heroRow, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, BetterTheme.dp(activity, 10)));
 
         // --- 2. Discrete-Stepped Preset Slider ---
         final DiscreteSizeSlider slider = new DiscreteSizeSlider(activity, dark, accent, fg, muted);
@@ -153,7 +153,7 @@ public final class FontSizePopup {
                 BetterPageBridge.setFontSize(formatPoints(pts));
             }
         });
-        root.addView(slider, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, TablePopups.dp(activity, 46)));
+        root.addView(slider, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, BetterTheme.dp(activity, 46)));
 
         // Stepper buttons: 1pt nudges for fine-tuning between presets
         minusBtn.setOnClickListener(v -> {
@@ -205,16 +205,16 @@ public final class FontSizePopup {
         b.setMinimumHeight(0);
         b.setStateListAnimator(null);
         b.setGravity(Gravity.CENTER);
-        b.setPadding(0, 0, 0, TablePopups.dp(ctx, 1));
+        b.setPadding(0, 0, 0, BetterTheme.dp(ctx, 1));
         b.setBackground(rippleRounded(ctx, bg, border, 12, dark));
         return b;
     }
 
     private static RippleDrawable rippleRounded(Context ctx, int fill, int stroke, int radiusDp, boolean dark) {
-        int radiusPx = TablePopups.dp(ctx, radiusDp);
-        GradientDrawable content = TablePopups.roundedBox(fill, stroke, radiusPx, TablePopups.dp(ctx, 1));
+        int radiusPx = BetterTheme.dp(ctx, radiusDp);
+        GradientDrawable content = TablePopups.roundedBox(fill, stroke, radiusPx, BetterTheme.dp(ctx, 1));
         GradientDrawable mask = TablePopups.roundedBox(Color.WHITE, 0, radiusPx, 0);
-        return new RippleDrawable(ColorStateList.valueOf(dark ? 0x33FFFFFF : 0x22000000), content, mask);
+        return new RippleDrawable(ColorStateList.valueOf(BetterTheme.ripple(dark)), content, mask);
     }
 
     private static float parsePoints(String raw, float fallback) {

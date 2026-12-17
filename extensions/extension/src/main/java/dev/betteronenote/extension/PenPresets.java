@@ -79,7 +79,7 @@ public final class PenPresets {
         }
         if (list.isEmpty()) {
             // Sensible defaults matching iPadOS OneNote
-            boolean dark = TablePopups.isDark(ctx);
+            boolean dark = BetterTheme.isDark(ctx);
             list.add(new Preset(false, dark ? 0xFFF2F2F7 : 0xFF1A1A1E, 1));
             list.add(new Preset(false, 0xFFE5484D, 1));
             list.add(new Preset(false, 0xFF30A46C, 1));
@@ -126,11 +126,11 @@ public final class PenPresets {
         boolean canMoveRight,
         OnPresetSaved callback
     ) {
-        boolean dark = TablePopups.isDark(activity);
-        int fg = dark ? 0xFFF3F3F8 : 0xFF1A1A20;
-        int sub = dark ? 0xFFA0A0AE : 0xFF60606E;
-        int chipBg = dark ? 0xFF2D2D36 : 0xFFECECF2;
-        int chipBorder = dark ? 0x33FFFFFF : 0x22000000;
+        boolean dark = BetterTheme.isDark(activity);
+        int fg = BetterTheme.textPrimary(dark);
+        int sub = BetterTheme.textSecondary(dark);
+        int chipBg = BetterTheme.controlSurface(dark);
+        int chipBorder = BetterTheme.controlBorder(dark);
         int accent = BetterTheme.accent(dark);
 
         final boolean[] isHl = {existing != null && existing.isHighlighter};
@@ -139,9 +139,9 @@ public final class PenPresets {
 
         LinearLayout root = new LinearLayout(activity);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(TablePopups.dp(activity, 16), TablePopups.dp(activity, 14), TablePopups.dp(activity, 16), TablePopups.dp(activity, 14));
+        root.setPadding(BetterTheme.dp(activity, 16), BetterTheme.dp(activity, 14), BetterTheme.dp(activity, 16), BetterTheme.dp(activity, 14));
         root.setBackground(new LiquidGlassDrawable(activity, dark, LiquidGlassDrawable.Variant.POPUP, 16f));
-        root.setElevation(TablePopups.dp(activity, 14));
+        root.setElevation(BetterTheme.dp(activity, 14));
 
         // Header row: Title + optional Move Left / Move Right reorder buttons
         LinearLayout headerRow = new LinearLayout(activity);
@@ -160,35 +160,35 @@ public final class PenPresets {
             Button leftBtn = TablePopups.chipButton(activity, "←", canMoveLeft ? fg : sub, chipBg, chipBorder);
             leftBtn.setEnabled(canMoveLeft);
             leftBtn.setAlpha(canMoveLeft ? 1f : 0.4f);
-            leftBtn.setPadding(TablePopups.dp(activity, 10), 0, TablePopups.dp(activity, 10), 0);
+            leftBtn.setPadding(BetterTheme.dp(activity, 10), 0, BetterTheme.dp(activity, 10), 0);
             leftBtn.setOnClickListener(v -> {
                 if (popupHolder[0] != null) popupHolder[0].dismiss();
                 if (callback != null) callback.onMove(-1);
             });
-            headerRow.addView(leftBtn, TablePopups.lp(ViewGroup.LayoutParams.WRAP_CONTENT, TablePopups.dp(activity, 28), 0, 0, TablePopups.dp(activity, 6), 0));
+            headerRow.addView(leftBtn, TablePopups.lp(ViewGroup.LayoutParams.WRAP_CONTENT, BetterTheme.dp(activity, 28), 0, 0, BetterTheme.dp(activity, 6), 0));
 
             Button rightBtn = TablePopups.chipButton(activity, "→", canMoveRight ? fg : sub, chipBg, chipBorder);
             rightBtn.setEnabled(canMoveRight);
             rightBtn.setAlpha(canMoveRight ? 1f : 0.4f);
-            rightBtn.setPadding(TablePopups.dp(activity, 10), 0, TablePopups.dp(activity, 10), 0);
+            rightBtn.setPadding(BetterTheme.dp(activity, 10), 0, BetterTheme.dp(activity, 10), 0);
             rightBtn.setOnClickListener(v -> {
                 if (popupHolder[0] != null) popupHolder[0].dismiss();
                 if (callback != null) callback.onMove(1);
             });
-            headerRow.addView(rightBtn, TablePopups.lp(ViewGroup.LayoutParams.WRAP_CONTENT, TablePopups.dp(activity, 28), 0, 0, 0, 0));
+            headerRow.addView(rightBtn, TablePopups.lp(ViewGroup.LayoutParams.WRAP_CONTENT, BetterTheme.dp(activity, 28), 0, 0, 0, 0));
         }
-        root.addView(headerRow, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, TablePopups.dp(activity, 10)));
+        root.addView(headerRow, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, BetterTheme.dp(activity, 10)));
 
         // Pen / Highlighter segmented toggle
         LinearLayout typeRow = new LinearLayout(activity);
         typeRow.setOrientation(LinearLayout.HORIZONTAL);
         Button penTypeBtn = TablePopups.chipButton(activity, "Pen", fg, chipBg, chipBorder);
         Button hlTypeBtn = TablePopups.chipButton(activity, "Highlighter", fg, chipBg, chipBorder);
-        typeRow.addView(penTypeBtn, new LinearLayout.LayoutParams(0, TablePopups.dp(activity, 34), 1f));
+        typeRow.addView(penTypeBtn, new LinearLayout.LayoutParams(0, BetterTheme.dp(activity, 34), 1f));
         View gap = new View(activity);
-        typeRow.addView(gap, new LinearLayout.LayoutParams(TablePopups.dp(activity, 8), 1));
-        typeRow.addView(hlTypeBtn, new LinearLayout.LayoutParams(0, TablePopups.dp(activity, 34), 1f));
-        root.addView(typeRow, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, TablePopups.dp(activity, 10)));
+        typeRow.addView(gap, new LinearLayout.LayoutParams(BetterTheme.dp(activity, 8), 1));
+        typeRow.addView(hlTypeBtn, new LinearLayout.LayoutParams(0, BetterTheme.dp(activity, 34), 1f));
+        root.addView(typeRow, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, BetterTheme.dp(activity, 10)));
 
         // Stroke thickness selector
         LinearLayout sizeRow = new LinearLayout(activity);
@@ -198,30 +198,30 @@ public final class PenPresets {
         for (int i = 0; i < 5; i++) {
             final int idx = i;
             Button sb = TablePopups.chipButton(activity, SIZE_LABELS[i], fg, chipBg, chipBorder);
-            sb.setPadding(TablePopups.dp(activity, 6), 0, TablePopups.dp(activity, 6), 0);
+            sb.setPadding(BetterTheme.dp(activity, 6), 0, BetterTheme.dp(activity, 6), 0);
             sizeBtns[i] = sb;
-            LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(0, TablePopups.dp(activity, 32), 1f);
-            if (i > 0) slp.leftMargin = TablePopups.dp(activity, 5);
+            LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(0, BetterTheme.dp(activity, 32), 1f);
+            if (i > 0) slp.leftMargin = BetterTheme.dp(activity, 5);
             sizeRow.addView(sb, slp);
         }
-        root.addView(sizeRow, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, TablePopups.dp(activity, 12)));
+        root.addView(sizeRow, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, BetterTheme.dp(activity, 12)));
 
         // 16-color swatch grid (4 rows x 4 cols -> or 2 rows x 8 cols)
         GridLayout colorGrid = new GridLayout(activity);
         colorGrid.setColumnCount(8);
         View[] swatches = new View[INK_PALETTE.length];
-        int swSize = TablePopups.dp(activity, 28);
-        int swGap = TablePopups.dp(activity, 4);
+        int swSize = BetterTheme.dp(activity, 28);
+        int swGap = BetterTheme.dp(activity, 4);
 
         final Runnable refreshUi = () -> {
-            penTypeBtn.setBackground(isHl[0] ? TablePopups.roundedBox(chipBg, chipBorder, TablePopups.dp(activity, 10), 1) : new LiquidGlassDrawable(activity, dark, LiquidGlassDrawable.Variant.ACTIVE_PILL, 10f));
+            penTypeBtn.setBackground(isHl[0] ? TablePopups.roundedBox(chipBg, chipBorder, BetterTheme.dp(activity, 10), 1) : new LiquidGlassDrawable(activity, dark, LiquidGlassDrawable.Variant.ACTIVE_PILL, 10f));
             penTypeBtn.setTextColor(isHl[0] ? fg : Color.WHITE);
-            hlTypeBtn.setBackground(!isHl[0] ? TablePopups.roundedBox(chipBg, chipBorder, TablePopups.dp(activity, 10), 1) : new LiquidGlassDrawable(activity, dark, LiquidGlassDrawable.Variant.ACTIVE_PILL, 10f));
+            hlTypeBtn.setBackground(!isHl[0] ? TablePopups.roundedBox(chipBg, chipBorder, BetterTheme.dp(activity, 10), 1) : new LiquidGlassDrawable(activity, dark, LiquidGlassDrawable.Variant.ACTIVE_PILL, 10f));
             hlTypeBtn.setTextColor(!isHl[0] ? fg : Color.WHITE);
 
             for (int i = 0; i < 5; i++) {
                 boolean active = (i == sizeIdx[0]);
-                sizeBtns[i].setBackground(active ? new LiquidGlassDrawable(activity, dark, LiquidGlassDrawable.Variant.ACTIVE_PILL, 9f) : TablePopups.roundedBox(chipBg, chipBorder, TablePopups.dp(activity, 9), 1));
+                sizeBtns[i].setBackground(active ? new LiquidGlassDrawable(activity, dark, LiquidGlassDrawable.Variant.ACTIVE_PILL, 9f) : TablePopups.roundedBox(chipBg, chipBorder, BetterTheme.dp(activity, 9), 1));
                 sizeBtns[i].setTextColor(active ? Color.WHITE : fg);
             }
             for (int i = 0; i < INK_PALETTE.length; i++) {
@@ -229,7 +229,7 @@ public final class PenPresets {
                 GradientDrawable gd = new GradientDrawable();
                 gd.setShape(GradientDrawable.OVAL);
                 gd.setColor(INK_PALETTE[i]);
-                gd.setStroke(TablePopups.dp(activity, sel ? 3 : 1), sel ? Color.WHITE : (dark ? 0x55FFFFFF : 0x33000000));
+                gd.setStroke(BetterTheme.dp(activity, sel ? 3 : 1), sel ? Color.WHITE : (dark ? 0x55FFFFFF : 0x33000000));
                 swatches[i].setBackground(gd);
                 swatches[i].setScaleX(sel ? 1.12f : 1f);
                 swatches[i].setScaleY(sel ? 1.12f : 1f);
@@ -255,25 +255,25 @@ public final class PenPresets {
             swatches[i] = sw;
             colorGrid.addView(sw);
         }
-        root.addView(colorGrid, TablePopups.lp(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, TablePopups.dp(activity, 12)));
+        root.addView(colorGrid, TablePopups.lp(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, BetterTheme.dp(activity, 12)));
 
         final PopupWindow popup = new PopupWindow(root, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, true);
         popupHolder[0] = popup;
         popup.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         popup.setOutsideTouchable(true);
-        popup.setElevation(TablePopups.dp(activity, 14));
+        popup.setElevation(BetterTheme.dp(activity, 14));
 
         // Bottom actions (Delete if editing + Save/Add)
         LinearLayout actions = new LinearLayout(activity);
         actions.setOrientation(LinearLayout.HORIZONTAL);
         actions.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
         if (existing != null && canDelete) {
-            Button delBtn = TablePopups.chipButton(activity, "Remove", 0xFFE05A5A, chipBg, chipBorder);
+            Button delBtn = TablePopups.chipButton(activity, "Remove", BetterTheme.danger(dark), chipBg, chipBorder);
             delBtn.setOnClickListener(v -> {
                 popup.dismiss();
                 if (callback != null) callback.onSaved(existing, true);
             });
-            actions.addView(delBtn, TablePopups.lp(ViewGroup.LayoutParams.WRAP_CONTENT, TablePopups.dp(activity, 34), 0, 0, TablePopups.dp(activity, 8), 0));
+            actions.addView(delBtn, TablePopups.lp(ViewGroup.LayoutParams.WRAP_CONTENT, BetterTheme.dp(activity, 34), 0, 0, BetterTheme.dp(activity, 8), 0));
         }
 
         Button saveBtn = TablePopups.chipButton(activity, existing == null ? "Add Tool" : "Save", Color.WHITE, accent, accent);
@@ -282,7 +282,7 @@ public final class PenPresets {
             popup.dismiss();
             if (callback != null) callback.onSaved(new Preset(isHl[0], color[0], sizeIdx[0]), false);
         });
-        actions.addView(saveBtn, TablePopups.lp(ViewGroup.LayoutParams.WRAP_CONTENT, TablePopups.dp(activity, 34), 0, 0, 0, 0));
+        actions.addView(saveBtn, TablePopups.lp(ViewGroup.LayoutParams.WRAP_CONTENT, BetterTheme.dp(activity, 34), 0, 0, 0, 0));
         root.addView(actions);
 
         refreshUi.run();

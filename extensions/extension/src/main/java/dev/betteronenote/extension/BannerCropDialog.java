@@ -56,11 +56,11 @@ public final class BannerCropDialog {
         boolean dark = BetterTheme.isDark(act);
         int fg = BetterTheme.textPrimary(dark);
         int muted = BetterTheme.textSecondary(dark);
-        int chipBg = dark ? 0x26FFFFFF : 0x12000000;
-        int chipBorder = dark ? 0x33FFFFFF : 0x22000000;
+        int chipBg = BetterTheme.controlFill(dark);
+        int chipBorder = BetterTheme.controlBorder(dark);
         int accent = BetterTheme.accent(dark);
         int onAccent = BetterTheme.onAccent(dark);
-        int pad = TablePopups.dp(act, 18);
+        int pad = BetterTheme.dp(act, 18);
 
         LinearLayout root = new LinearLayout(act);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -72,40 +72,40 @@ public final class BannerCropDialog {
         title.setTextColor(fg);
         title.setTextSize(17.5f);
         title.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
-        root.addView(title, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, TablePopups.dp(act, 4)));
+        root.addView(title, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, BetterTheme.dp(act, 4)));
 
         TextView hint = new TextView(act);
         hint.setText("Drag to position, pinch to zoom. The bright band is what the top bar shows.");
         hint.setTextColor(muted);
         hint.setTextSize(12.5f);
-        root.addView(hint, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, TablePopups.dp(act, 12)));
+        root.addView(hint, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, BetterTheme.dp(act, 12)));
 
         final BannerCropView cropView = new BannerCropView(act, source, BetterTheme.headerAspect(act), BetterSettings.bannerScrim());
         cropView.setContentDescription("Banner crop preview");
         cropView.setClipToOutline(true);
-        cropView.setBackground(TablePopups.roundedBox(0xFF000000, chipBorder, TablePopups.dp(act, 12), TablePopups.dp(act, 1)));
-        root.addView(cropView, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, TablePopups.dp(act, 190)));
+        cropView.setBackground(TablePopups.roundedBox(0xFF000000, chipBorder, BetterTheme.dp(act, 12), BetterTheme.dp(act, 1)));
+        root.addView(cropView, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, BetterTheme.dp(act, 190)));
 
         LinearLayout actions = new LinearLayout(act);
         actions.setOrientation(LinearLayout.HORIZONTAL);
         actions.setGravity(Gravity.CENTER_VERTICAL);
 
         Button resetBtn = TablePopups.chipButton(act, "Reset", fg, chipBg, chipBorder);
-        actions.addView(resetBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, TablePopups.dp(act, 36)));
+        actions.addView(resetBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, BetterTheme.dp(act, 36)));
 
         View spacer = new View(act);
         actions.addView(spacer, new LinearLayout.LayoutParams(0, 1, 1f));
 
         Button cancelBtn = TablePopups.chipButton(act, "Cancel", fg, chipBg, chipBorder);
-        LinearLayout.LayoutParams cancelLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, TablePopups.dp(act, 36));
-        cancelLp.setMarginEnd(TablePopups.dp(act, 8));
+        LinearLayout.LayoutParams cancelLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, BetterTheme.dp(act, 36));
+        cancelLp.setMarginEnd(BetterTheme.dp(act, 8));
         actions.addView(cancelBtn, cancelLp);
 
         Button useBtn = TablePopups.chipButton(act, "Use Image", onAccent, accent, accent);
         useBtn.setTypeface(Typeface.DEFAULT_BOLD);
-        actions.addView(useBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, TablePopups.dp(act, 36)));
+        actions.addView(useBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, BetterTheme.dp(act, 36)));
 
-        root.addView(actions, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, TablePopups.dp(act, 14), 0, 0));
+        root.addView(actions, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, BetterTheme.dp(act, 14), 0, 0));
 
         final AlertDialog dialog = new AlertDialog.Builder(act)
             .setView(root)
@@ -142,7 +142,7 @@ public final class BannerCropDialog {
         Window w = dialog.getWindow();
         if (w != null) {
             w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-            int maxW = Math.min(TablePopups.dp(act, 640), Math.round(act.getResources().getDisplayMetrics().widthPixels * 0.86f));
+            int maxW = Math.min(BetterTheme.dp(act, 640), Math.round(act.getResources().getDisplayMetrics().widthPixels * 0.86f));
             w.setLayout(maxW, ViewGroup.LayoutParams.WRAP_CONTENT);
         }
     }

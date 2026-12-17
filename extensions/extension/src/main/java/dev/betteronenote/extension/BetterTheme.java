@@ -543,6 +543,77 @@ public final class BetterTheme {
         return dark ? 0xFFA2A2B2 : 0xFF606070;
     }
 
+    public static int icon(boolean dark) {
+        return dark ? 0xFFE6E6EE : 0xFF2A2A32;
+    }
+
+    public static int iconMuted(boolean dark) {
+        return dark ? 0xFFC2C2CE : 0xFF4C4C58;
+    }
+
+    public static int divider(boolean dark) {
+        return dark ? 0x26FFFFFF : 0x1A000000;
+    }
+
+    public static int ripple(boolean dark) {
+        return dark ? 0x2EFFFFFF : 0x1E000000;
+    }
+
+    public static int controlFill(boolean dark) {
+        return dark ? 0x26FFFFFF : 0x12000000;
+    }
+
+    public static int controlBorder(boolean dark) {
+        return dark ? 0x33FFFFFF : 0x22000000;
+    }
+
+    public static int controlSurface(boolean dark) {
+        return dark ? 0xFF34343B : 0xFFF0F0F5;
+    }
+
+    public static int controlOutline(boolean dark) {
+        return dark ? 0xFF4A4A54 : 0xFFD0D0DA;
+    }
+
+    public static int wellFill(boolean dark) {
+        return dark ? 0x1EFFFFFF : 0x0D000000;
+    }
+
+    public static int wellBorder(boolean dark) {
+        return dark ? 0x2AFFFFFF : 0x1A000000;
+    }
+
+    public static int danger(boolean dark) {
+        return dark ? 0xFFFF5A4E : 0xFFDC2626;
+    }
+
+    /** Semantic tint for sync-state icons and indicators. */
+    public static int syncColor(int syncState, boolean dark) {
+        switch (syncState) {
+            case BetterPageBridge.SYNC_ACTIVE:
+                return dark ? 0xFF64D2FF : 0xFF007AFF;
+            case BetterPageBridge.SYNC_PENDING:
+                return dark ? 0xFFF59E0B : 0xFFD97706;
+            case BetterPageBridge.SYNC_ERROR:
+                return danger(dark);
+            case BetterPageBridge.SYNC_CONFLICT:
+                return dark ? 0xFFFF8A3D : 0xFFEA580C;
+            case BetterPageBridge.SYNC_OFFLINE:
+                return dark ? 0xFFB0B0BE : 0xFF6A6A78;
+            case BetterPageBridge.SYNC_READ_ONLY:
+                return dark ? 0xFFD6A44A : 0xFF9A6700;
+            case BetterPageBridge.SYNC_LOCAL:
+                return dark ? 0xFF9E9EAE : 0xFF666676;
+            default:
+                return dark ? 0xFF30C454 : 0xFF248A3D;
+        }
+    }
+
+    public static int dp(Context ctx, int value) {
+        if (ctx == null) return value;
+        return Math.round(value * ctx.getResources().getDisplayMetrics().density);
+    }
+
     /**
      * Aspect-preserving center-crop banner drawable with adjustable vertical focal point and scrim.
      */

@@ -67,25 +67,25 @@ public final class FontStylePopups {
     private FontStylePopups() {}
 
     public static PopupWindow showFontPicker(Activity activity, View anchor) {
-        boolean dark = TablePopups.isDark(activity);
-        int fg = dark ? 0xFFF2F2F8 : 0xFF1A1A20;
-        int muted = dark ? 0xFF8E8E9E : 0xFF70707E;
+        boolean dark = BetterTheme.isDark(activity);
+        int fg = BetterTheme.textPrimary(dark);
+        int muted = BetterTheme.textSecondary(dark);
         int accent = BetterTheme.accentBright(dark);
 
         View rootView = anchor != null ? anchor.getRootView() : null;
         int winH = (rootView != null && rootView.getHeight() > 0)
             ? rootView.getHeight()
             : activity.getResources().getDisplayMetrics().heightPixels;
-        int popupW = TablePopups.dp(activity, 248);
-        int popupH = Math.min(TablePopups.dp(activity, 340), Math.round(winH * 0.48f));
+        int popupW = BetterTheme.dp(activity, 248);
+        int popupH = Math.min(BetterTheme.dp(activity, 340), Math.round(winH * 0.48f));
 
         LinearLayout root = new LinearLayout(activity);
         root.setOrientation(LinearLayout.VERTICAL);
-        int pad = TablePopups.dp(activity, 8);
+        int pad = BetterTheme.dp(activity, 8);
         root.setPadding(pad, pad, pad, pad);
         root.setBackground(new LiquidGlassDrawable(activity, dark, LiquidGlassDrawable.Variant.POPUP, 16f));
         root.setClipToOutline(true);
-        root.setElevation(TablePopups.dp(activity, 14));
+        root.setElevation(BetterTheme.dp(activity, 14));
         // Prevent auto-focusing the search box so the soft keyboard only appears if the user taps Search.
         root.setFocusable(true);
         root.setFocusableInTouchMode(true);
@@ -97,20 +97,20 @@ public final class FontStylePopups {
         search.setTextSize(13f);
         search.setSingleLine(true);
         search.setBackground(TablePopups.roundedBox(
-            dark ? 0x26FFFFFF : 0x14000000,
-            dark ? 0x33FFFFFF : 0x22000000,
-            TablePopups.dp(activity, 10),
+            BetterTheme.controlFill(dark),
+            BetterTheme.controlBorder(dark),
+            BetterTheme.dp(activity, 10),
             1
         ));
-        int hp = TablePopups.dp(activity, 10);
-        int vp = TablePopups.dp(activity, 7);
+        int hp = BetterTheme.dp(activity, 10);
+        int vp = BetterTheme.dp(activity, 7);
         search.setPadding(hp, vp, hp, vp);
 
         LinearLayout.LayoutParams searchLp = new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.WRAP_CONTENT
         );
-        searchLp.bottomMargin = TablePopups.dp(activity, 6);
+        searchLp.bottomMargin = BetterTheme.dp(activity, 6);
         root.addView(search, searchLp);
 
         final String activeFont = BetterPageBridge.getFontName();
@@ -129,7 +129,7 @@ public final class FontStylePopups {
         final PopupWindow popup = new PopupWindow(root, popupW, popupH, true);
         popup.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         popup.setOutsideTouchable(true);
-        popup.setElevation(TablePopups.dp(activity, 14));
+        popup.setElevation(BetterTheme.dp(activity, 14));
         popup.setInputMethodMode(PopupWindow.INPUT_METHOD_NEEDED);
 
         lv.setOnItemClickListener((parent, view, position, id) -> {
@@ -162,7 +162,7 @@ public final class FontStylePopups {
     }
 
     public static PopupWindow showStylesPicker(Activity activity, View anchor) {
-        boolean dark = TablePopups.isDark(activity);
+        boolean dark = BetterTheme.isDark(activity);
         int accent = BetterTheme.accentBright(dark);
         int activeStyle = BetterPageBridge.getParaStyle();
 
@@ -170,16 +170,16 @@ public final class FontStylePopups {
         int winH = (rootView != null && rootView.getHeight() > 0)
             ? rootView.getHeight()
             : activity.getResources().getDisplayMetrics().heightPixels;
-        int popupW = TablePopups.dp(activity, 212);
-        int maxH = Math.min(TablePopups.dp(activity, 420), Math.round(winH * 0.56f));
+        int popupW = BetterTheme.dp(activity, 212);
+        int maxH = Math.min(BetterTheme.dp(activity, 420), Math.round(winH * 0.56f));
 
         LinearLayout card = new LinearLayout(activity);
         card.setOrientation(LinearLayout.VERTICAL);
-        int pad = TablePopups.dp(activity, 8);
+        int pad = BetterTheme.dp(activity, 8);
         card.setPadding(pad, pad, pad, pad);
         card.setBackground(new LiquidGlassDrawable(activity, dark, LiquidGlassDrawable.Variant.POPUP, 16f));
         card.setClipToOutline(true);
-        card.setElevation(TablePopups.dp(activity, 14));
+        card.setElevation(BetterTheme.dp(activity, 14));
 
         ScrollView scroll = new ScrollView(activity);
         scroll.setVerticalScrollBarEnabled(true);
@@ -193,11 +193,11 @@ public final class FontStylePopups {
         final PopupWindow popup = new PopupWindow(card, popupW, ViewGroup.LayoutParams.WRAP_CONTENT, true);
         popup.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         popup.setOutsideTouchable(true);
-        popup.setElevation(TablePopups.dp(activity, 14));
+        popup.setElevation(BetterTheme.dp(activity, 14));
 
-        int rowPadH = TablePopups.dp(activity, 12);
-        int rowPadV = TablePopups.dp(activity, 7);
-        int cornerPx = TablePopups.dp(activity, 10);
+        int rowPadH = BetterTheme.dp(activity, 12);
+        int rowPadV = BetterTheme.dp(activity, 7);
+        int cornerPx = BetterTheme.dp(activity, 10);
 
         for (final StyleSpec spec : STYLES) {
             boolean selected = (spec.ordinal == activeStyle);
@@ -246,7 +246,7 @@ public final class FontStylePopups {
     }
 
     private static RippleDrawable rowBackground(boolean dark, boolean selected, int cornerPx) {
-        int ripple = dark ? 0x2EFFFFFF : 0x1E000000;
+        int ripple = BetterTheme.ripple(dark);
         int fill = selected ? BetterTheme.accentSelectionFill(dark) : Color.TRANSPARENT;
         GradientDrawable content = new GradientDrawable();
         content.setShape(GradientDrawable.RECTANGLE);
@@ -317,8 +317,8 @@ public final class FontStylePopups {
                 row = new LinearLayout(activity);
                 row.setOrientation(LinearLayout.HORIZONTAL);
                 row.setGravity(Gravity.CENTER_VERTICAL);
-                int hp = TablePopups.dp(activity, 10);
-                int vp = TablePopups.dp(activity, 8);
+                int hp = BetterTheme.dp(activity, 10);
+                int vp = BetterTheme.dp(activity, 8);
                 row.setPadding(hp, vp, hp, vp);
 
                 label = new TextView(activity);
@@ -341,7 +341,7 @@ public final class FontStylePopups {
             label.setTextColor(selected ? accent : fg);
             label.setTypeface(previewTypeface(name), selected ? Typeface.BOLD : Typeface.NORMAL);
             check.setVisibility(selected ? View.VISIBLE : View.GONE);
-            row.setBackground(rowBackground(dark, selected, TablePopups.dp(activity, 10)));
+            row.setBackground(rowBackground(dark, selected, BetterTheme.dp(activity, 10)));
             return row;
         }
 

@@ -141,22 +141,22 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
         this.tabCapsule = new LinearLayout(activity);
         this.tabCapsule.setOrientation(LinearLayout.HORIZONTAL);
         this.tabCapsule.setGravity(Gravity.CENTER_VERTICAL);
-        this.tabCapsule.setPadding(dp(4), dp(3), dp(4), dp(3));
-        this.tabCapsule.setElevation(dp(2));
+        this.tabCapsule.setPadding(BetterTheme.dp(activity, 4), BetterTheme.dp(activity, 3), BetterTheme.dp(activity, 4), BetterTheme.dp(activity, 3));
+        this.tabCapsule.setElevation(BetterTheme.dp(activity, 2));
 
         for (int i = 0; i < MODE_TITLES.length; i++) {
             final int idx = i;
             Button b = makeTabButton(MODE_TITLES[i]);
             b.setOnClickListener(v -> onModeClicked(idx));
             tabButtons[i] = b;
-            tabCapsule.addView(b, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(30)));
+            tabCapsule.addView(b, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, BetterTheme.dp(activity, 30)));
         }
 
-        addMiniDivider(this.tabCapsule);
+        addDivider(this.tabCapsule, 16, 4, 2);
 
-        this.collapseBtn = makeGlassIconBtn(
+        this.collapseBtn = makeCompactIconButton(
             "Collapse ribbon",
-            collapsed ? GlassIcons.Kind.CHEVRON_DOWN : GlassIcons.Kind.CHEVRON_UP,
+            collapsed ? AppIcons.Kind.CHEVRON_DOWN : AppIcons.Kind.CHEVRON_UP,
             15
         );
         this.collapseBtn.setOnClickListener(v -> {
@@ -166,9 +166,9 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
             updateToolVisibility();
             positionFloatingToolPill();
         });
-        this.tabCapsule.addView(this.collapseBtn, new LinearLayout.LayoutParams(dp(30), dp(30)));
+        this.tabCapsule.addView(this.collapseBtn, new LinearLayout.LayoutParams(BetterTheme.dp(activity, 30), BetterTheme.dp(activity, 30)));
 
-        this.topBarCluster.addView(this.tabCapsule, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(36)));
+        this.topBarCluster.addView(this.tabCapsule, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, BetterTheme.dp(activity, 36)));
 
         // Live Sync Status button placed cleanly to the left of Search in Toolbar
         this.toolbarSyncBtn = makeToolbarSyncBtn();
@@ -184,8 +184,8 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
         this.hiddenNativeHost.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
 
         this.toolPillCard = new FrameLayout(activity);
-        this.toolPillCard.setPadding(dp(10), dp(3), dp(10), dp(3));
-        this.toolPillCard.setElevation(dp(8));
+        this.toolPillCard.setPadding(BetterTheme.dp(activity, 10), BetterTheme.dp(activity, 3), BetterTheme.dp(activity, 10), BetterTheme.dp(activity, 3));
+        this.toolPillCard.setElevation(BetterTheme.dp(activity, 8));
 
         this.customToolScroll = new HorizontalScrollView(activity);
         this.customToolScroll.setHorizontalScrollBarEnabled(false);
@@ -206,7 +206,7 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
     public void update() {
         BetterChrome.applyChrome(activity);
 
-        boolean shouldShow = canvasLayout.getWidth() >= dp(360)
+        boolean shouldShow = canvasLayout.getWidth() >= BetterTheme.dp(activity, 360)
             && canvasLayout.isShown()
             && nativeRibbon.getVisibility() == View.VISIBLE;
 
@@ -226,10 +226,10 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
             rootContent.addView(hiddenNativeHost, new FrameLayout.LayoutParams(1, 1));
 
             if (toolbar != null) {
-                toolbar.addView(topBarCluster, makeToolbarParams(toolbar, ViewGroup.LayoutParams.WRAP_CONTENT, dp(36), Gravity.CENTER));
-                toolbar.addView(toolbarSyncBtn, makeToolbarParams(toolbar, dp(42), dp(42), Gravity.END | Gravity.CENTER_VERTICAL));
+                toolbar.addView(topBarCluster, makeToolbarParams(toolbar, ViewGroup.LayoutParams.WRAP_CONTENT, BetterTheme.dp(activity, 36), Gravity.CENTER));
+                toolbar.addView(toolbarSyncBtn, makeToolbarParams(toolbar, BetterTheme.dp(activity, 42), BetterTheme.dp(activity, 42), Gravity.END | Gravity.CENTER_VERTICAL));
             }
-            rootContent.addView(toolPillCard, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(44)));
+            rootContent.addView(toolPillCard, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, BetterTheme.dp(activity, 44)));
             attached = true;
             wasShowing = true;
             activeInstance = this;
@@ -286,10 +286,10 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
         cachedCanvasW = canvasW;
         pillPositionDirty = false;
 
-        int maxW = Math.max(dp(260), canvasW - dp(24));
+        int maxW = Math.max(BetterTheme.dp(activity, 260), canvasW - BetterTheme.dp(activity, 24));
         toolPillCard.measure(
             View.MeasureSpec.makeMeasureSpec(maxW, View.MeasureSpec.AT_MOST),
-            View.MeasureSpec.makeMeasureSpec(dp(44), View.MeasureSpec.EXACTLY)
+            View.MeasureSpec.makeMeasureSpec(BetterTheme.dp(activity, 44), View.MeasureSpec.EXACTLY)
         );
         int pw = Math.min(toolPillCard.getMeasuredWidth(), maxW);
         ViewGroup.LayoutParams lp = toolPillCard.getLayoutParams();
@@ -299,7 +299,7 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
             toolPillCard.setLayoutParams(lp);
         }
         toolPillCard.setX(relLeft + (canvasW - pw) / 2f);
-        toolPillCard.setY(relTop + dp(8));
+        toolPillCard.setY(relTop + BetterTheme.dp(activity, 8));
     }
 
     private ViewGroup.LayoutParams makeToolbarParams(ViewGroup tb, int width, int height, int gravity) {
@@ -332,23 +332,13 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
     }
 
     private Button makeToolbarSyncBtn() {
-        Button b = new Button(activity);
-        boolean dark = TablePopups.isDark(activity);
-        int fg = dark ? 0xFFE6E6EE : 0xFF2A2A32;
-        b.setAllCaps(false);
-        b.setMinWidth(0);
-        b.setMinHeight(0);
-        b.setMinimumWidth(0);
-        b.setMinimumHeight(0);
-        b.setStateListAnimator(null);
-        b.setGravity(Gravity.CENTER);
+        Button b = newToolButton("", BetterTheme.icon(BetterTheme.isDark(activity)), 21, 10);
         b.setText("");
-        styleFlatRipple(b, Color.TRANSPARENT, fg, 21, dp(10));
         return b;
     }
 
     private void updateSyncIcon(int state) {
-        boolean dark = TablePopups.isDark(activity);
+        boolean dark = BetterTheme.isDark(activity);
         BetterPageBridge.SyncSnapshot snap = BetterPageBridge.getSyncSnapshot(activity);
         toolbarSyncBtn.setTooltipText(snap.detail);
         toolbarSyncBtn.setContentDescription(snap.pillText);
@@ -363,7 +353,7 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
         }
         toolbarSyncBtn.setRotation(0f);
 
-        Drawable d = FluentIcons.createSyncIcon(activity, state, 21, dark, BetterTheme.toolbarIcon(activity, dark));
+        Drawable d = AppIcons.createSyncIcon(activity, state, 21, dark);
         toolbarSyncBtn.setCompoundDrawablesRelative(d, null, null, null);
 
         // Only spin the Fluent circular sync arrows during active sync — NEVER rotate a cloud!
@@ -531,25 +521,25 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
                 dismissPopup();
                 activePopup = FontStylePopups.showFontPicker(activity, v);
             });
-            row.addView(fontBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(34)));
+            row.addView(fontBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, BetterTheme.dp(activity, 34)));
             fontSizeBtn = makeNativeToolButton("Font size", "ic_font_size", "11", false);
-            fontSizeBtn.setMinWidth(dp(38));
+            fontSizeBtn.setMinWidth(BetterTheme.dp(activity, 38));
             fontSizeBtn.setOnClickListener(v -> {
                 dismissPopup();
                 activePopup = FontSizePopup.show(activity, v);
             });
-            row.addView(fontSizeBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(34)));
+            row.addView(fontSizeBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, BetterTheme.dp(activity, 34)));
             addDivider(row);
             boldBtn = addDirectTextBtn(row, "B", "Bold (Ctrl+B)", Typeface.BOLD, false, false, BetterPageBridge::toggleBold);
             italicBtn = addDirectTextBtn(row, "I", "Italic (Ctrl+I)", Typeface.ITALIC, false, false, BetterPageBridge::toggleItalic);
             underlineBtn = addDirectTextBtn(row, "U", "Underline (Ctrl+U)", Typeface.NORMAL, true, false, BetterPageBridge::toggleUnderline);
             strikeBtn = addDirectTextBtn(row, "S", "Strikethrough (Ctrl+Shift+X)", Typeface.NORMAL, false, true, BetterPageBridge::toggleStrikethrough);
-            Button moreFmtBtn = makeNativeToolButton("More formatting", "ic_fluent_text_clear_formatting_24_regular", "Aₓ", false);
+            Button moreFmtBtn = makeNativeToolButton("More formatting", "ic_fluent_more_horizontal_24_regular", "Aₓ", false);
             moreFmtBtn.setOnClickListener(this::showMoreFormattingPopup);
-            row.addView(moreFmtBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(34)));
+            row.addView(moreFmtBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, BetterTheme.dp(activity, 34)));
             addDivider(row);
-            fontColorBtn = addVectorNativeBtn(row, "Font color", "button_fontcolor", GlassIcons.Kind.FONT_COLOR);
-            highlightBtn = addVectorNativeBtn(row, "Highlight", "button_highlight", GlassIcons.Kind.HIGHLIGHT);
+            fontColorBtn = addIconNativeBtn(row, "Font color", "button_fontcolor", AppIcons.Kind.FONT_COLOR);
+            highlightBtn = addIconNativeBtn(row, "Highlight", "button_highlight", AppIcons.Kind.HIGHLIGHT);
             addDivider(row);
             bulletBtn = addDirectIconBtn(row, "Bulleted list (Ctrl+.)", "ic_fluent_text_bullet_list_ltr_24_regular", "•", BetterPageBridge::toggleBulletedList);
             numberBtn = addDirectIconBtn(row, "Numbered list (Ctrl+/)", "ic_fluent_text_number_list_ltr_24_regular", "1.", BetterPageBridge::toggleNumberedList);
@@ -557,15 +547,15 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
             addDirectIconBtn(row, "Increase indent", "ic_fluent_text_indent_increase_24_regular", "⇥", BetterPageBridge::increaseIndent);
             Button alignBtn = makeNativeToolButton("Alignment", "ribbon_leftalign_unselected", "≡", false);
             alignBtn.setOnClickListener(this::showAlignmentPopup);
-            row.addView(alignBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(34)));
+            row.addView(alignBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, BetterTheme.dp(activity, 34)));
             Button stylesBtn = makeNativeToolButton("Styles", "ic_paragraph_style", "Styles", true);
             stylesBtn.setOnClickListener(v -> {
                 dismissPopup();
                 activePopup = FontStylePopups.showStylesPicker(activity, v);
             });
-            row.addView(stylesBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(34)));
+            row.addView(stylesBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, BetterTheme.dp(activity, 34)));
         } else if (activeMode == MODE_INSERT) {
-            addVectorActionBtn(row, "Insert table", GlassIcons.Kind.TABLE, "Table", true, v -> {
+            addIconActionBtn(row, "Insert table", AppIcons.Kind.TABLE, "Table", true, v -> {
                 dismissPopup();
                 activePopup = TablePopups.showInsertTablePicker(
                     activity,
@@ -592,7 +582,7 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
             addNativeBtn(row, "File", "button_file", "ic_fluent_attach_24_regular", "File", true);
             addNativeBtn(row, "Audio", "button_audio", "ic_fluent_mic_24_regular", "Audio", true);
             addDivider(row);
-            addVectorActionBtn(row, "Insert date & time", GlassIcons.Kind.CALENDAR, "Date", true, v -> {
+            addIconActionBtn(row, "Insert date & time", AppIcons.Kind.CALENDAR, "Date", true, v -> {
                 if (!BetterPageBridge.insertDateTime()) {
                     Toast.makeText(activity, "Tap inside the page to place the cursor first", Toast.LENGTH_SHORT).show();
                 }
@@ -602,7 +592,7 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
             addNativeBtn(row, "Link", "button_link", "ic_fluent_link_24_regular", "Link", true);
         } else if (activeMode == MODE_DRAW) {
             // Stop Drawing / Text Mode button (exits ink mode cleanly and returns to typing)
-            addVectorActionBtn(row, "Stop drawing & type", GlassIcons.Kind.STOP_DRAW, "Type", true, v -> {
+            addIconActionBtn(row, "Stop drawing & type", AppIcons.Kind.STOP_DRAW, "Type", true, v -> {
                 exitDrawModeCleanly();
                 activeMode = MODE_HOME;
                 selectNativeTab(MODE_HOME);
@@ -615,7 +605,7 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
 
             // Unlimited custom Pens & Highlighters inside a max-width horizontally scrollable tray.
             // Short tap selects (or edits when active); tap-and-hold drags to reorder smoothly.
-            final int maxTrayW = dp(264);
+            final int maxTrayW = BetterTheme.dp(activity, 264);
             final HorizontalScrollView penTrayScroll = new HorizontalScrollView(activity) {
                 @Override
                 protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
@@ -644,7 +634,7 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
 
             for (int i = 0; i < presets.size(); i++) {
                 final PenPresets.Preset pr = presets.get(i);
-                GlassIcons.Kind kind = pr.isHighlighter ? GlassIcons.Kind.HIGHLIGHTER_TOOL : GlassIcons.Kind.PEN_TOOL;
+                AppIcons.Kind kind = pr.isHighlighter ? AppIcons.Kind.HIGHLIGHTER_TOOL : AppIcons.Kind.PEN_TOOL;
                 final Button b = makeColoredDrawBtn(pr.isHighlighter ? "Highlighter" : "Pen", kind, pr.argbColor);
                 b.setOnClickListener(v -> {
                     if (draggingFlag[0]) return;
@@ -713,7 +703,7 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
                     penTrayScroll.requestDisallowInterceptTouchEvent(true);
                     customToolScroll.requestDisallowInterceptTouchEvent(true);
                     v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
-                    v.setZ(dp(8));
+                    v.setZ(BetterTheme.dp(activity, 8));
                     v.animate().scaleX(1.16f).scaleY(1.16f).alpha(0.92f).setDuration(90L).start();
                     return true;
                 });
@@ -723,7 +713,7 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
                         return false;
                     }
                     int action = ev.getActionMasked();
-                    int slotW = Math.max(1, dp(40));
+                    int slotW = Math.max(1, BetterTheme.dp(activity, 40));
                     if (action == MotionEvent.ACTION_MOVE) {
                         penTrayScroll.requestDisallowInterceptTouchEvent(true);
                         customToolScroll.requestDisallowInterceptTouchEvent(true);
@@ -731,11 +721,11 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
                         int[] scrollLoc = new int[2];
                         penTrayScroll.getLocationOnScreen(scrollLoc);
                         int scrollW = penTrayScroll.getWidth();
-                        int edge = dp(28);
+                        int edge = BetterTheme.dp(activity, 28);
                         if (rawX < scrollLoc[0] + edge) {
-                            penTrayScroll.smoothScrollBy(-dp(18), 0);
+                            penTrayScroll.smoothScrollBy(-BetterTheme.dp(activity, 18), 0);
                         } else if (rawX > scrollLoc[0] + scrollW - edge) {
-                            penTrayScroll.smoothScrollBy(dp(18), 0);
+                            penTrayScroll.smoothScrollBy(BetterTheme.dp(activity, 18), 0);
                         }
 
                         int[] rowLoc = new int[2];
@@ -814,14 +804,14 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
                 });
 
                 drawPresetBtns.add(b);
-                LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(dp(36), dp(32));
-                dlp.setMargins(dp(2), 0, dp(2), 0);
+                LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(BetterTheme.dp(activity, 36), BetterTheme.dp(activity, 32));
+                dlp.setMargins(BetterTheme.dp(activity, 2), 0, BetterTheme.dp(activity, 2), 0);
                 penTrayRow.addView(b, dlp);
             }
             penTrayScroll.addView(penTrayRow, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT));
             row.addView(penTrayScroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
-            Button addBtn = makeGlassIconBtn("Add pen or highlighter", GlassIcons.Kind.PLUS, 17);
+            Button addBtn = makeCompactIconButton("Add pen or highlighter", AppIcons.Kind.PLUS, 17);
             addBtn.setOnClickListener(v -> {
                 dismissPopup();
                 activePopup = PenPresets.showEditor(activity, v, null, false, false, false, (created, deleted) -> {
@@ -836,63 +826,63 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
                     }
                 });
             });
-            row.addView(addBtn, new LinearLayout.LayoutParams(dp(34), dp(32)));
+            row.addView(addBtn, new LinearLayout.LayoutParams(BetterTheme.dp(activity, 34), BetterTheme.dp(activity, 32)));
 
             addDivider(row);
 
-            boolean dark = TablePopups.isDark(activity);
+            boolean dark = BetterTheme.isDark(activity);
             int accent = BetterTheme.accentBright(dark);
 
-            eraserBtn = makeColoredDrawBtn("Eraser", GlassIcons.Kind.ERASER_TOOL, accent);
+            eraserBtn = makeColoredDrawBtn("Eraser", AppIcons.Kind.ERASER_TOOL, accent);
             eraserBtn.setOnClickListener(v -> selectDrawTool(TOOL_ERASER));
-            LinearLayout.LayoutParams elp = new LinearLayout.LayoutParams(dp(36), dp(32));
-            elp.setMargins(dp(2), 0, dp(2), 0);
+            LinearLayout.LayoutParams elp = new LinearLayout.LayoutParams(BetterTheme.dp(activity, 36), BetterTheme.dp(activity, 32));
+            elp.setMargins(BetterTheme.dp(activity, 2), 0, BetterTheme.dp(activity, 2), 0);
             row.addView(eraserBtn, elp);
 
-            lassoBtn = makeColoredDrawBtn("Lasso select", GlassIcons.Kind.LASSO_TOOL, accent);
+            lassoBtn = makeColoredDrawBtn("Lasso select", AppIcons.Kind.LASSO_TOOL, accent);
             lassoBtn.setOnClickListener(v -> selectDrawTool(TOOL_LASSO));
-            LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(dp(36), dp(32));
-            llp.setMargins(dp(2), 0, dp(2), 0);
+            LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(BetterTheme.dp(activity, 36), BetterTheme.dp(activity, 32));
+            llp.setMargins(BetterTheme.dp(activity, 2), 0, BetterTheme.dp(activity, 2), 0);
             row.addView(lassoBtn, llp);
 
-            shapesBtn = makeColoredDrawBtn("Insert shape", GlassIcons.Kind.SHAPES_TOOL, accent);
+            shapesBtn = makeColoredDrawBtn("Insert shape", AppIcons.Kind.SHAPES_TOOL, accent);
             shapesBtn.setOnClickListener(v -> {
                 selectDrawTool(TOOL_SHAPES);
                 clickNative("insert_shape_tool");
             });
-            LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(dp(36), dp(32));
-            slp.setMargins(dp(2), 0, dp(2), 0);
+            LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(BetterTheme.dp(activity, 36), BetterTheme.dp(activity, 32));
+            slp.setMargins(BetterTheme.dp(activity, 2), 0, BetterTheme.dp(activity, 2), 0);
             row.addView(shapesBtn, slp);
 
             refreshDrawSelection();
         } else if (activeMode == MODE_VIEW) {
             addNativeBtn(row, "Rule lines", "button_rulelines", "ic_fluent_grid_24_regular", "Lines", true);
-            Button paperBtn = makeVectorToolButton("Page color", GlassIcons.Kind.SHADING, "Paper", true);
+            Button paperBtn = makeIconToolButton("Page color", AppIcons.Kind.SHADING, "Paper", true);
             paperBtn.setOnClickListener(v -> clickNative("button_pagecolor"));
-            row.addView(paperBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(34)));
+            row.addView(paperBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, BetterTheme.dp(activity, 34)));
             addDivider(row);
-            addVectorActionBtn(row, "Zoom out", GlassIcons.Kind.ZOOM_OUT, "", false, v -> BetterPageBridge.zoomOut());
-            addVectorActionBtn(row, "Reset zoom to 100%", null, "100%", true, v -> BetterPageBridge.zoomToNormal());
-            addVectorActionBtn(row, "Zoom in", GlassIcons.Kind.ZOOM_IN, "", false, v -> BetterPageBridge.zoomIn());
+            addIconActionBtn(row, "Zoom out", AppIcons.Kind.ZOOM_OUT, "", false, v -> BetterPageBridge.zoomOut());
+            addIconActionBtn(row, "Reset zoom to 100%", null, "100%", true, v -> BetterPageBridge.zoomToNormal());
+            addIconActionBtn(row, "Zoom in", AppIcons.Kind.ZOOM_IN, "", false, v -> BetterPageBridge.zoomIn());
             addDivider(row);
-            addVectorActionBtn(row, "New page", GlassIcons.Kind.NEW_PAGE, "New Page", true, v -> BetterPageBridge.newPage());
-            addVectorActionBtn(row, "Share page as text", GlassIcons.Kind.SHARE_TEXT, "Share", true, v -> BetterPageBridge.sharePageAsPlainText());
+            addIconActionBtn(row, "New page", AppIcons.Kind.NEW_PAGE, "New Page", true, v -> BetterPageBridge.newPage());
+            addIconActionBtn(row, "Share page", AppIcons.Kind.SHARE, "Share", true, v -> BetterPageBridge.sharePage());
         } else if (activeMode == MODE_TABLE) {
-            addVectorActionBtn(row, "Insert row above", GlassIcons.Kind.ROW_ABOVE, "Above", true, v -> BetterPageBridge.insertRowAbove());
-            addVectorActionBtn(row, "Insert row below", GlassIcons.Kind.ROW_BELOW, "Below", true, v -> BetterPageBridge.insertRowBelow());
-            addVectorActionBtn(row, "Insert column left", GlassIcons.Kind.COL_LEFT, "Left", true, v -> BetterPageBridge.insertColLeft());
-            addVectorActionBtn(row, "Insert column right", GlassIcons.Kind.COL_RIGHT, "Right", true, v -> BetterPageBridge.insertColRight());
+            addIconActionBtn(row, "Insert row above", AppIcons.Kind.ROW_ABOVE, "Above", true, v -> BetterPageBridge.insertRowAbove());
+            addIconActionBtn(row, "Insert row below", AppIcons.Kind.ROW_BELOW, "Below", true, v -> BetterPageBridge.insertRowBelow());
+            addIconActionBtn(row, "Insert column left", AppIcons.Kind.COL_LEFT, "Left", true, v -> BetterPageBridge.insertColLeft());
+            addIconActionBtn(row, "Insert column right", AppIcons.Kind.COL_RIGHT, "Right", true, v -> BetterPageBridge.insertColRight());
             addDivider(row);
-            addVectorActionBtn(row, "Delete row", GlassIcons.Kind.DEL_ROW, "Del Row", true, v -> BetterPageBridge.deleteRows());
-            addVectorActionBtn(row, "Delete column", GlassIcons.Kind.DEL_COL, "Del Col", true, v -> BetterPageBridge.deleteCols());
+            addIconActionBtn(row, "Delete row", AppIcons.Kind.DEL_ROW, "Del Row", true, v -> BetterPageBridge.deleteRows());
+            addIconActionBtn(row, "Delete column", AppIcons.Kind.DEL_COL, "Del Col", true, v -> BetterPageBridge.deleteCols());
             addDivider(row);
-            addVectorActionBtn(row, "Cell shading", GlassIcons.Kind.SHADING, "Shading", true, v -> {
+            addIconActionBtn(row, "Cell shading", AppIcons.Kind.SHADING, "Shading", true, v -> {
                 dismissPopup();
                 activePopup = TablePopups.showCellShadingPicker(activity, v, false);
             });
-            bordersBtn = addVectorActionBtn(row, "Show/hide borders", GlassIcons.Kind.BORDERS, "Borders", true, v -> BetterPageBridge.toggleTableBorders());
+            bordersBtn = addIconActionBtn(row, "Show/hide borders", AppIcons.Kind.BORDERS, "Borders", true, v -> BetterPageBridge.toggleTableBorders());
             addDivider(row);
-            addVectorActionBtn(row, "Delete table", GlassIcons.Kind.TRASH, "Delete", true, v -> {
+            addIconActionBtn(row, "Delete table", AppIcons.Kind.TRASH, "Delete", true, v -> {
                 TablePopups.confirmDeleteTable(activity, () -> {
                     activeMode = MODE_HOME;
                     pillPositionDirty = true;
@@ -908,29 +898,19 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
         if (animate) playSubtleTransition();
     }
 
-    private Button makeColoredDrawBtn(String tooltip, GlassIcons.Kind kind, int inkColor) {
-        Button b = new Button(activity);
-        boolean dark = TablePopups.isDark(activity);
-        int fg = dark ? 0xFFFFFFFF : 0xFF202028;
-        b.setAllCaps(false);
-        b.setTooltipText(tooltip);
-        b.setContentDescription(tooltip);
-        b.setMinWidth(0);
-        b.setMinHeight(0);
-        b.setMinimumWidth(0);
-        b.setMinimumHeight(0);
-        b.setStateListAnimator(null);
-        b.setGravity(Gravity.CENTER);
-        Drawable d = GlassIcons.create(activity, kind, 22, fg, inkColor);
+    private Button makeColoredDrawBtn(String tooltip, AppIcons.Kind kind, int inkColor) {
+        boolean dark = BetterTheme.isDark(activity);
+        int fg = BetterTheme.textPrimary(dark);
+        Button b = newToolButton(tooltip, fg, 12, 8);
+        Drawable d = AppIcons.create(activity, kind, 22, fg, inkColor);
         b.setCompoundDrawablesRelative(d, null, null, null);
         b.setText("");
-        styleFlatRipple(b, Color.TRANSPARENT, fg, 12, dp(8));
         return b;
     }
 
     private void refreshDrawSelection() {
-        boolean dark = TablePopups.isDark(activity);
-        int fg = dark ? 0xFFFFFFFF : 0xFF202028;
+        boolean dark = BetterTheme.isDark(activity);
+        int fg = BetterTheme.textPrimary(dark);
         int defaultAccent = BetterTheme.accentBright(dark);
 
         for (int i = 0; i < drawPresetBtns.size(); i++) {
@@ -949,14 +929,14 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
             int fill = dark ? 0x3CFFFFFF : 0xFFFFFFFF;
             GradientDrawable gd = new GradientDrawable();
             gd.setShape(GradientDrawable.RECTANGLE);
-            gd.setCornerRadius(dp(12));
+            gd.setCornerRadius(BetterTheme.dp(activity, 12));
             gd.setColor(fill);
-            gd.setStroke(Math.max(2, dp(2)), ringColor | 0xFF000000);
+            gd.setStroke(Math.max(2, BetterTheme.dp(activity, 2)), ringColor | 0xFF000000);
             b.setBackground(gd);
-            b.setPadding(dp(7), 0, dp(7), 0);
+            b.setPadding(BetterTheme.dp(activity, 7), 0, BetterTheme.dp(activity, 7), 0);
             b.animate().scaleX(1.04f).scaleY(1.04f).translationY(0f).alpha(1f).setDuration(110L).start();
         } else {
-            styleFlatRipple(b, Color.TRANSPARENT, fg, 12, dp(7));
+            styleFlatRipple(b, Color.TRANSPARENT, fg, 12, BetterTheme.dp(activity, 7));
             b.animate().scaleX(1f).scaleY(1f).translationY(0f).alpha(1f).setDuration(110L).start();
         }
     }
@@ -969,7 +949,7 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
 
     private void updateTabButtons() {
         boolean inTable = BetterPageBridge.isInTable();
-        boolean dark = TablePopups.isDark(activity);
+        boolean dark = BetterTheme.isDark(activity);
         if (cachedTabInitialized && cachedTabMode == activeMode && cachedTabInTable == inTable && cachedTabDark == dark) {
             return;
         }
@@ -978,7 +958,7 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
         cachedTabInTable = inTable;
         cachedTabDark = dark;
 
-        int idleFg = dark ? 0xFFC2C2CE : 0xFF4C4C58;
+        int idleFg = BetterTheme.iconMuted(dark);
         int tableIdleFg = BetterTheme.accentBright(dark);
         int onAccent = BetterTheme.onAccent(dark);
 
@@ -994,24 +974,24 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
                 b.setBackground(new LiquidGlassDrawable(activity, dark, LiquidGlassDrawable.Variant.ACTIVE_PILL, 15f));
                 b.setTextColor(onAccent);
             } else {
-                styleFlatRipple(b, Color.TRANSPARENT, i == MODE_TABLE ? tableIdleFg : idleFg, 15, dp(13));
+                styleFlatRipple(b, Color.TRANSPARENT, i == MODE_TABLE ? tableIdleFg : idleFg, 15, BetterTheme.dp(activity, 13));
             }
-            b.setPadding(dp(13), 0, dp(13), 0);
+            b.setPadding(BetterTheme.dp(activity, 13), 0, BetterTheme.dp(activity, 13), 0);
         }
     }
 
     private void refreshLiveStates() {
         int flags = BetterPageBridge.getTextFormatFlags();
-        boolean dark = TablePopups.isDark(activity);
-        int fg = dark ? 0xFFF2F2F8 : 0xFF1A1A20;
+        boolean dark = BetterTheme.isDark(activity);
+        int fg = BetterTheme.textPrimary(dark);
 
-        applyToggleGlass(boldBtn, (flags & BetterPageBridge.FMT_BOLD) != 0, dark, fg, dp(10));
-        applyToggleGlass(italicBtn, (flags & BetterPageBridge.FMT_ITALIC) != 0, dark, fg, dp(10));
-        applyToggleGlass(underlineBtn, (flags & BetterPageBridge.FMT_UNDERLINE) != 0, dark, fg, dp(10));
-        applyToggleGlass(strikeBtn, (flags & BetterPageBridge.FMT_STRIKETHROUGH) != 0, dark, fg, dp(10));
-        applyToggleGlass(bulletBtn, (flags & BetterPageBridge.FMT_BULLET_LIST) != 0, dark, fg, dp(10));
-        applyToggleGlass(numberBtn, (flags & BetterPageBridge.FMT_NUMBER_LIST) != 0, dark, fg, dp(10));
-        applyToggleGlass(bordersBtn, BetterPageBridge.isTableBordersVisible(), dark, fg, dp(10));
+        applyToggleGlass(boldBtn, (flags & BetterPageBridge.FMT_BOLD) != 0, dark, fg, BetterTheme.dp(activity, 10));
+        applyToggleGlass(italicBtn, (flags & BetterPageBridge.FMT_ITALIC) != 0, dark, fg, BetterTheme.dp(activity, 10));
+        applyToggleGlass(underlineBtn, (flags & BetterPageBridge.FMT_UNDERLINE) != 0, dark, fg, BetterTheme.dp(activity, 10));
+        applyToggleGlass(strikeBtn, (flags & BetterPageBridge.FMT_STRIKETHROUGH) != 0, dark, fg, BetterTheme.dp(activity, 10));
+        applyToggleGlass(bulletBtn, (flags & BetterPageBridge.FMT_BULLET_LIST) != 0, dark, fg, BetterTheme.dp(activity, 10));
+        applyToggleGlass(numberBtn, (flags & BetterPageBridge.FMT_NUMBER_LIST) != 0, dark, fg, BetterTheme.dp(activity, 10));
+        applyToggleGlass(bordersBtn, BetterPageBridge.isTableBordersVisible(), dark, fg, BetterTheme.dp(activity, 10));
 
         if (fontSizeBtn != null) {
             String fs = BetterPageBridge.getFontSize();
@@ -1020,9 +1000,8 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
                 fontSizeBtn.setText(fs);
                 fontSizeBtn.setTextColor(fg);
             } else {
-                Drawable d = loadIcon("ic_font_size", 18);
+                Drawable d = AppIcons.drawable(activity, "ic_font_size", 18, fg);
                 if (d != null) {
-                    d.setTint(fg);
                     fontSizeBtn.setCompoundDrawablesRelative(d, null, null, null);
                     fontSizeBtn.setText("");
                 } else {
@@ -1033,13 +1012,13 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
         if (fontColorBtn != null) {
             int fc = BetterPageBridge.getFontColorArgb();
             int barColor = (fc == 0 || (dark && (fc & 0x00FFFFFF) == 0)) ? fg : (fc | 0xFF000000);
-            Drawable d = GlassIcons.create(activity, GlassIcons.Kind.FONT_COLOR, 18, fg, barColor);
+            Drawable d = AppIcons.create(activity, AppIcons.Kind.FONT_COLOR, 18, fg, barColor);
             fontColorBtn.setCompoundDrawablesRelative(d, null, null, null);
         }
         if (highlightBtn != null) {
             int hc = BetterPageBridge.getHighlightColorArgb();
             int barColor = hc != 0 ? (hc | 0xFF000000) : (dark ? 0x66FFFFFF : 0x55000000);
-            Drawable d = GlassIcons.create(activity, GlassIcons.Kind.HIGHLIGHT, 18, fg, barColor);
+            Drawable d = AppIcons.create(activity, AppIcons.Kind.HIGHLIGHT, 18, fg, barColor);
             highlightBtn.setCompoundDrawablesRelative(d, null, null, null);
         }
     }
@@ -1062,7 +1041,7 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
     }
 
     private void updateToolVisibility() {
-        boolean dark = TablePopups.isDark(activity);
+        boolean dark = BetterTheme.isDark(activity);
         int desiredVis = collapsed ? View.GONE : View.VISIBLE;
         if (toolPillCard.getVisibility() != desiredVis) {
             toolPillCard.setVisibility(desiredVis);
@@ -1074,10 +1053,10 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
         cachedVisCollapsed = collapsed;
         cachedVisDark = dark;
 
-        int fg = dark ? 0xFFC2C2CE : 0xFF4C4C58;
-        Drawable chev = GlassIcons.create(
+        int fg = BetterTheme.iconMuted(dark);
+        Drawable chev = AppIcons.create(
             activity,
-            collapsed ? GlassIcons.Kind.CHEVRON_DOWN : GlassIcons.Kind.CHEVRON_UP,
+            collapsed ? AppIcons.Kind.CHEVRON_DOWN : AppIcons.Kind.CHEVRON_UP,
             15,
             fg,
             BetterTheme.accentBright(dark)
@@ -1129,115 +1108,105 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
     }
 
     private void showMoreFormattingPopup(View anchor) {
-        dismissPopup();
-        boolean dark = TablePopups.isDark(activity);
-        int fg = dark ? 0xFFF2F2F8 : 0xFF1A1A20;
+        boolean dark = BetterTheme.isDark(activity);
+        int fg = BetterTheme.textPrimary(dark);
         int flags = BetterPageBridge.getTextFormatFlags();
-
-        LinearLayout root = new LinearLayout(activity);
-        root.setOrientation(LinearLayout.HORIZONTAL);
-        root.setGravity(Gravity.CENTER_VERTICAL);
-        root.setPadding(dp(8), dp(6), dp(8), dp(6));
-        root.setBackground(new LiquidGlassDrawable(activity, dark, LiquidGlassDrawable.Variant.POPUP, 16f));
-        root.setElevation(dp(12));
+        LinearLayout root = newFormatPopupRow(dark);
 
         Button sub = makeMoreFmtBtn("x₂  Subscript", (flags & BetterPageBridge.FMT_SUBSCRIPT) != 0, dark, fg, v -> {
             BetterPageBridge.toggleSubscript();
             dismissPopup();
         });
         sub.setTooltipText("Subscript (Ctrl+=)");
+        addFormatPopupButton(root, sub);
+        addDivider(root);
         Button sup = makeMoreFmtBtn("x²  Superscript", (flags & BetterPageBridge.FMT_SUPERSCRIPT) != 0, dark, fg, v -> {
             BetterPageBridge.toggleSuperscript();
             dismissPopup();
         });
         sup.setTooltipText("Superscript (Ctrl+Shift+=)");
+        addFormatPopupButton(root, sup);
+        addDivider(root);
         Button clear = makeMoreFmtBtn("Aₓ  Clear", false, dark, fg, v -> {
             BetterPageBridge.clearFormatting();
             dismissPopup();
         });
         clear.setTooltipText("Clear formatting (Ctrl+Shift+N)");
+        addFormatPopupButton(root, clear);
 
-        root.addView(sub, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(34)));
-        addDivider(root);
-        root.addView(sup, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(34)));
-        addDivider(root);
-        root.addView(clear, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(34)));
+        showFormatPopup(root, anchor);
+    }
 
-        PopupWindow popup = new PopupWindow(root, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, true);
+    private void showAlignmentPopup(View anchor) {
+        boolean dark = BetterTheme.isDark(activity);
+        int fg = BetterTheme.textPrimary(dark);
+        int flags = BetterPageBridge.getTextFormatFlags();
+        LinearLayout root = newFormatPopupRow(dark);
+
+        Button left = makeMoreFmtBtn("Left", (flags & BetterPageBridge.FMT_LEFT) != 0, dark, fg, v -> {
+            BetterPageBridge.alignLeft();
+            dismissPopup();
+        });
+        addFormatPopupButton(root, left);
+        addDivider(root);
+        Button center = makeMoreFmtBtn("Center", (flags & BetterPageBridge.FMT_CENTER) != 0, dark, fg, v -> {
+            BetterPageBridge.alignCenter();
+            dismissPopup();
+        });
+        addFormatPopupButton(root, center);
+        addDivider(root);
+        Button right = makeMoreFmtBtn("Right", (flags & BetterPageBridge.FMT_RIGHT) != 0, dark, fg, v -> {
+            BetterPageBridge.alignRight();
+            dismissPopup();
+        });
+        addFormatPopupButton(root, right);
+
+        showFormatPopup(root, anchor);
+    }
+
+    private LinearLayout newFormatPopupRow(boolean dark) {
+        LinearLayout root = new LinearLayout(activity);
+        root.setOrientation(LinearLayout.HORIZONTAL);
+        root.setGravity(Gravity.CENTER_VERTICAL);
+        root.setPadding(BetterTheme.dp(activity, 8), BetterTheme.dp(activity, 6), BetterTheme.dp(activity, 8), BetterTheme.dp(activity, 6));
+        root.setBackground(new LiquidGlassDrawable(activity, dark, LiquidGlassDrawable.Variant.POPUP, 16f));
+        root.setElevation(BetterTheme.dp(activity, 12));
+        return root;
+    }
+
+    private void addFormatPopupButton(LinearLayout row, Button button) {
+        row.addView(button, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, BetterTheme.dp(activity, 34)));
+    }
+
+    private void showFormatPopup(LinearLayout content, View anchor) {
+        dismissPopup();
+        PopupWindow popup = new PopupWindow(content, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, true);
         popup.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         popup.setOutsideTouchable(true);
-        popup.setElevation(dp(12));
-        TablePopups.showAnchored(popup, root, anchor, false);
+        popup.setElevation(BetterTheme.dp(activity, 12));
+        TablePopups.showAnchored(popup, content, anchor, false);
         activePopup = popup;
     }
 
     private Button makeMoreFmtBtn(String label, boolean active, boolean dark, int fg, View.OnClickListener listener) {
         Button b = new Button(activity);
         b.setText(label);
-        b.setAllCaps(false);
-        b.setTextSize(12.5f);
+        prepareButtonBase(b);
         b.setTypeface(Typeface.create("sans-serif-medium", active ? Typeface.BOLD : Typeface.NORMAL));
-        b.setSingleLine(true);
-        b.setMinWidth(0);
-        b.setMinHeight(0);
-        b.setMinimumWidth(0);
-        b.setMinimumHeight(0);
-        b.setStateListAnimator(null);
-        b.setGravity(Gravity.CENTER);
-        applyToggleGlass(b, active, dark, fg, dp(10));
+        applyToggleGlass(b, active, dark, fg, BetterTheme.dp(activity, 10));
         b.setOnClickListener(listener);
         return b;
-    }
-
-    private void showAlignmentPopup(View anchor) {
-        dismissPopup();
-        boolean dark = TablePopups.isDark(activity);
-        int fg = dark ? 0xFFF2F2F8 : 0xFF1A1A20;
-        int flags = BetterPageBridge.getTextFormatFlags();
-
-        LinearLayout root = new LinearLayout(activity);
-        root.setOrientation(LinearLayout.HORIZONTAL);
-        root.setGravity(Gravity.CENTER_VERTICAL);
-        root.setPadding(dp(8), dp(6), dp(8), dp(6));
-        root.setBackground(new LiquidGlassDrawable(activity, dark, LiquidGlassDrawable.Variant.POPUP, 16f));
-        root.setElevation(dp(12));
-
-        Button left = makeMoreFmtBtn("Left", (flags & BetterPageBridge.FMT_LEFT) != 0, dark, fg, v -> {
-            BetterPageBridge.alignLeft();
-            dismissPopup();
-        });
-        Button center = makeMoreFmtBtn("Center", (flags & BetterPageBridge.FMT_CENTER) != 0, dark, fg, v -> {
-            BetterPageBridge.alignCenter();
-            dismissPopup();
-        });
-        Button right = makeMoreFmtBtn("Right", (flags & BetterPageBridge.FMT_RIGHT) != 0, dark, fg, v -> {
-            BetterPageBridge.alignRight();
-            dismissPopup();
-        });
-
-        root.addView(left, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(34)));
-        addDivider(root);
-        root.addView(center, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(34)));
-        addDivider(root);
-        root.addView(right, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(34)));
-
-        PopupWindow popup = new PopupWindow(root, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, true);
-        popup.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-        popup.setOutsideTouchable(true);
-        popup.setElevation(dp(12));
-        TablePopups.showAnchored(popup, root, anchor, false);
-        activePopup = popup;
     }
 
     private View addDirectIconBtn(LinearLayout row, String tooltip, String iconName, String fallback, Runnable action) {
         Button b = makeNativeToolButton(tooltip, iconName, fallback, false);
         b.setOnClickListener(v -> action.run());
-        row.addView(b, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(34)));
+        row.addView(b, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, BetterTheme.dp(activity, 34)));
         return b;
     }
 
     private void applyTheme() {
-        boolean dark = TablePopups.isDark(activity);
+        boolean dark = BetterTheme.isDark(activity);
         tabCapsule.setBackground(new LiquidGlassDrawable(activity, dark, LiquidGlassDrawable.Variant.CAPSULE, 18f));
         toolPillCard.setBackground(new LiquidGlassDrawable(activity, dark, LiquidGlassDrawable.Variant.TOOL_BAR, 22f));
     }
@@ -1248,169 +1217,133 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
             lastNativeAnchor = v;
             clickNative(viewName);
         });
-        row.addView(b, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(34)));
+        row.addView(b, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, BetterTheme.dp(activity, 34)));
     }
 
-    private Button addVectorNativeBtn(LinearLayout row, String tooltip, String viewName, GlassIcons.Kind kind) {
-        Button b = makeVectorToolButton(tooltip, kind, "", false);
+    private Button addIconNativeBtn(LinearLayout row, String tooltip, String viewName, AppIcons.Kind kind) {
+        Button b = makeIconToolButton(tooltip, kind, "", false);
         b.setOnClickListener(v -> {
             lastNativeAnchor = v;
             clickNative(viewName);
         });
-        row.addView(b, new LinearLayout.LayoutParams(dp(36), dp(34)));
+        row.addView(b, new LinearLayout.LayoutParams(BetterTheme.dp(activity, 36), BetterTheme.dp(activity, 34)));
         return b;
     }
 
-    private View addVectorActionBtn(LinearLayout row, String tooltip, GlassIcons.Kind kind, String label, boolean showLabel, View.OnClickListener listener) {
-        Button b = makeVectorToolButton(tooltip, kind, label, showLabel);
+    private View addIconActionBtn(LinearLayout row, String tooltip, AppIcons.Kind kind, String label, boolean showLabel, View.OnClickListener listener) {
+        Button b = makeIconToolButton(tooltip, kind, label, showLabel);
         b.setOnClickListener(listener);
-        row.addView(b, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(34)));
+        row.addView(b, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, BetterTheme.dp(activity, 34)));
         return b;
     }
 
     private View addDirectTextBtn(LinearLayout row, String glyph, String tooltip, int style, boolean underline, boolean strike, Runnable action) {
         Button b = new Button(activity);
+        prepareButtonBase(b);
         b.setText(glyph);
-        b.setAllCaps(false);
         b.setTooltipText(tooltip);
         b.setContentDescription(tooltip);
         b.setTextSize(14f);
         b.setTypeface(style == Typeface.ITALIC ? Typeface.SERIF : Typeface.create("sans-serif-medium", style), style);
         if (underline) b.setPaintFlags(b.getPaintFlags() | Paint.UNDERLINE_TEXT_FLAG);
         if (strike) b.setPaintFlags(b.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
-        b.setMinWidth(0);
-        b.setMinHeight(0);
-        b.setMinimumWidth(0);
-        b.setMinimumHeight(0);
-        b.setStateListAnimator(null);
-        b.setGravity(Gravity.CENTER);
-        boolean dark = TablePopups.isDark(activity);
-        styleFlatRipple(b, Color.TRANSPARENT, dark ? 0xFFF2F2F8 : 0xFF1A1A20, 11, dp(10));
+        boolean dark = BetterTheme.isDark(activity);
+        styleFlatRipple(b, Color.TRANSPARENT, BetterTheme.textPrimary(dark), 11, BetterTheme.dp(activity, 10));
         b.setOnClickListener(v -> action.run());
-        row.addView(b, new LinearLayout.LayoutParams(dp(34), dp(34)));
+        row.addView(b, new LinearLayout.LayoutParams(BetterTheme.dp(activity, 34), BetterTheme.dp(activity, 34)));
         return b;
     }
 
     private void addDivider(LinearLayout row) {
+        addDivider(row, 20, 5, 5);
+    }
+
+    private void addDivider(LinearLayout row, int heightDp, int marginStartDp, int marginEndDp) {
         View div = new View(activity);
-        div.setBackgroundColor(TablePopups.isDark(activity) ? 0x24FFFFFF : 0x18000000);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(1), dp(20));
-        lp.setMargins(dp(5), 0, dp(5), 0);
+        div.setBackgroundColor(BetterTheme.divider(BetterTheme.isDark(activity)));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(BetterTheme.dp(activity, 1), BetterTheme.dp(activity, heightDp));
+        lp.setMargins(BetterTheme.dp(activity, marginStartDp), 0, BetterTheme.dp(activity, marginEndDp), 0);
         row.addView(div, lp);
     }
 
-    private void addMiniDivider(LinearLayout row) {
-        View div = new View(activity);
-        div.setBackgroundColor(TablePopups.isDark(activity) ? 0x26FFFFFF : 0x1A000000);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(1), dp(16));
-        lp.setMargins(dp(4), 0, dp(2), 0);
-        row.addView(div, lp);
+    private static void prepareButtonBase(Button b) {
+        b.setAllCaps(false);
+        b.setTextSize(12.5f);
+        b.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        b.setSingleLine(true);
+        b.setMinWidth(0);
+        b.setMinHeight(0);
+        b.setMinimumWidth(0);
+        b.setMinimumHeight(0);
+        b.setStateListAnimator(null);
+        b.setGravity(Gravity.CENTER);
+    }
+
+    private Button newToolButton(String tooltip, int fgColor, int cornerDp, int padDp) {
+        Button b = new Button(activity);
+        prepareButtonBase(b);
+        b.setTooltipText(tooltip);
+        b.setContentDescription(tooltip);
+        styleFlatRipple(b, Color.TRANSPARENT, fgColor, cornerDp, BetterTheme.dp(activity, padDp));
+        return b;
     }
 
     private Button makeTabButton(String title) {
         Button b = new Button(activity);
+        prepareButtonBase(b);
         b.setText(title);
-        b.setAllCaps(false);
         b.setTextSize(13f);
-        b.setSingleLine(true);
         b.setEllipsize(TextUtils.TruncateAt.END);
-        b.setMinWidth(0);
-        b.setMinHeight(0);
-        b.setMinimumWidth(0);
-        b.setMinimumHeight(0);
-        b.setStateListAnimator(null);
-        b.setGravity(Gravity.CENTER);
         return b;
     }
 
     private Button makeNativeToolButton(String tooltip, String iconName, String label, boolean showLabel) {
-        Button b = new Button(activity);
-        boolean dark = TablePopups.isDark(activity);
-        int fg = dark ? 0xFFF2F2F8 : 0xFF1A1A20;
-        b.setAllCaps(false);
-        b.setTextSize(12.5f);
-        b.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        b.setSingleLine(true);
-        b.setMinWidth(0);
-        b.setMinHeight(0);
-        b.setMinimumWidth(0);
-        b.setMinimumHeight(0);
-        b.setStateListAnimator(null);
-        b.setGravity(Gravity.CENTER);
-        b.setTooltipText(tooltip);
-        b.setContentDescription(tooltip);
-        Drawable d = iconName != null ? loadIcon(iconName, 18) : null;
-        if (d != null) {
-            d.setTint(fg);
-            b.setCompoundDrawablesRelative(d, null, null, null);
-            b.setCompoundDrawablePadding(showLabel ? dp(6) : 0);
-            b.setText(showLabel ? label : "");
-        } else {
-            b.setText(label);
-        }
-        styleFlatRipple(b, Color.TRANSPARENT, fg, 11, dp(10));
+        boolean dark = BetterTheme.isDark(activity);
+        int fg = BetterTheme.textPrimary(dark);
+        Button b = newToolButton(tooltip, fg, 11, 10);
+        Drawable d = AppIcons.drawable(activity, iconName, 18, fg);
+        applyToolButtonContent(b, d, label, showLabel);
         return b;
     }
 
-    private Button makeVectorToolButton(String tooltip, GlassIcons.Kind kind, String label, boolean showLabel) {
-        Button b = new Button(activity);
-        boolean dark = TablePopups.isDark(activity);
-        int fg = dark ? 0xFFF2F2F8 : 0xFF1A1A20;
-        int accent = BetterTheme.accentBright(dark);
-        b.setAllCaps(false);
-        b.setTextSize(12.5f);
-        b.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        b.setSingleLine(true);
-        b.setMinWidth(0);
-        b.setMinHeight(0);
-        b.setMinimumWidth(0);
-        b.setMinimumHeight(0);
-        b.setStateListAnimator(null);
-        b.setGravity(Gravity.CENTER);
-        b.setTooltipText(tooltip);
-        b.setContentDescription(tooltip);
-        if (kind != null) {
-            Drawable d = GlassIcons.create(activity, kind, 18, fg, accent);
-            b.setCompoundDrawablesRelative(d, null, null, null);
-            b.setCompoundDrawablePadding(showLabel && !label.isEmpty() ? dp(6) : 0);
-            b.setText(showLabel ? label : "");
-        } else {
-            b.setText(label);
-        }
-        styleFlatRipple(b, Color.TRANSPARENT, fg, 11, dp(10));
+    private Button makeIconToolButton(String tooltip, AppIcons.Kind kind, String label, boolean showLabel) {
+        boolean dark = BetterTheme.isDark(activity);
+        int fg = BetterTheme.textPrimary(dark);
+        Button b = newToolButton(tooltip, fg, 11, 10);
+        Drawable d = kind != null ? AppIcons.create(activity, kind, 18, fg, BetterTheme.accentBright(dark)) : null;
+        applyToolButtonContent(b, d, label, showLabel);
         return b;
     }
 
-    private Button makeGlassIconBtn(String tooltip, GlassIcons.Kind kind, int sizeDp) {
-        Button b = new Button(activity);
-        boolean dark = TablePopups.isDark(activity);
-        int fg = dark ? 0xFFE6E6EE : 0xFF3A3A44;
-        int accent = BetterTheme.accentBright(dark);
-        b.setAllCaps(false);
-        b.setTooltipText(tooltip);
-        b.setContentDescription(tooltip);
-        b.setMinWidth(0);
-        b.setMinHeight(0);
-        b.setMinimumWidth(0);
-        b.setMinimumHeight(0);
-        b.setStateListAnimator(null);
-        b.setGravity(Gravity.CENTER);
-        Drawable d = GlassIcons.create(activity, kind, sizeDp, fg, accent);
+    private void applyToolButtonContent(Button b, Drawable icon, String label, boolean showLabel) {
+        if (icon != null) {
+            b.setCompoundDrawablesRelative(icon, null, null, null);
+            b.setCompoundDrawablePadding(showLabel && label != null && !label.isEmpty() ? BetterTheme.dp(activity, 6) : 0);
+            b.setText(showLabel && label != null ? label : "");
+        } else {
+            b.setText(label != null ? label : "");
+        }
+    }
+
+    private Button makeCompactIconButton(String tooltip, AppIcons.Kind kind, int sizeDp) {
+        boolean dark = BetterTheme.isDark(activity);
+        int fg = BetterTheme.icon(dark);
+        Button b = newToolButton(tooltip, fg, 15, 7);
+        Drawable d = AppIcons.create(activity, kind, sizeDp, fg, BetterTheme.accentBright(dark));
         b.setCompoundDrawablesRelative(d, null, null, null);
         b.setText("");
-        styleFlatRipple(b, Color.TRANSPARENT, fg, 15, dp(7));
         return b;
     }
 
     private void styleFlatRipple(View v, int bgColor, int fgColor, int cornerDp, int padH) {
-        int ripple = TablePopups.isDark(activity) ? 0x2EFFFFFF : 0x1E000000;
+        int ripple = BetterTheme.ripple(BetterTheme.isDark(activity));
         GradientDrawable content = new GradientDrawable();
         content.setShape(GradientDrawable.RECTANGLE);
-        content.setCornerRadius(dp(cornerDp));
+        content.setCornerRadius(BetterTheme.dp(activity, cornerDp));
         content.setColor(bgColor);
         GradientDrawable mask = new GradientDrawable();
         mask.setShape(GradientDrawable.RECTANGLE);
-        mask.setCornerRadius(dp(cornerDp));
+        mask.setCornerRadius(BetterTheme.dp(activity, cornerDp));
         mask.setColor(Color.WHITE);
         v.setBackground(new RippleDrawable(ColorStateList.valueOf(ripple), content, mask));
         v.setPadding(padH, 0, padH, 0);
@@ -1419,22 +1352,6 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
             b.setTextColor(fgColor);
             Drawable[] ds = b.getCompoundDrawablesRelative();
             if (ds[0] != null) ds[0].setTint(fgColor);
-        }
-    }
-
-    private Drawable loadIcon(String name, int sizeDp) {
-        if (name == null) return null;
-        int id = activity.getResources().getIdentifier(name, "drawable", activity.getPackageName());
-        if (id == 0) return null;
-        try {
-            Drawable d = activity.getDrawable(id);
-            if (d == null) return null;
-            Drawable mut = d.mutate();
-            int px = dp(sizeDp);
-            mut.setBounds(0, 0, px, px);
-            return mut;
-        } catch (Throwable ignored) {
-            return null;
         }
     }
 
@@ -1460,10 +1377,6 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
             try { activePopup.dismiss(); } catch (Throwable ignored) {}
             activePopup = null;
         }
-    }
-
-    private int dp(int v) {
-        return TablePopups.dp(activity, v);
     }
 
     static View byName(Activity activity, String name) {

@@ -207,7 +207,7 @@ GITHUB_TOKEN="$(gh auth token)" \
 BetterOneNote follows a two-layer Morphe design:
 
 - **`patches/`** — Minimal 1–5 line smali hooks matched by resilient bytecode fingerprints.
-- **`extensions/`** — Clean, self-contained Java runtime modules merged into the APK (`BetterImagePaste`, `BetterRibbon`, `BetterPageBridge`, `BetterTheme`, `FluentIcons`, `SyncStatusPopup`, `FontStylePopups`, `FontSizePopup`, `TablePopups`, `PenPresets`, `GlassIcons`, `LiquidGlassDrawable`, `BetterChrome`, `BetterCanvas`, `NonRootSpoof`).
+- **`extensions/`** — Clean, self-contained Java runtime modules merged into the APK (`BetterImagePaste`, `BetterRibbon`, `BetterPageBridge`, `BetterTheme`, `AppIcons`, `SyncStatusPopup`, `FontStylePopups`, `FontSizePopup`, `TablePopups`, `PenPresets`, `LiquidGlassDrawable`, `BetterChrome`, `BetterCanvas`, `NonRootSpoof`).
 
 ---
 

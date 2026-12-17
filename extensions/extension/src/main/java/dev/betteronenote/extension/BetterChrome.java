@@ -37,10 +37,6 @@ import java.util.WeakHashMap;
  */
 @SuppressWarnings("unused")
 public final class BetterChrome {
-    public static final int DARK_HEADER = 0xFF141417;
-    public static final int DARK_SIDEBAR = 0xFF141417;
-    public static final int LIGHT_HEADER = 0xFFF2F2F7;
-    public static final int LIGHT_SIDEBAR = 0xFFF2F2F7;
     public static final String TAG_CUSTOM_TOOLBAR_VIEW = "betteronenote_custom_toolbar_view";
 
     private static final String[] SIDEBAR_IDS = {
@@ -302,7 +298,7 @@ public final class BetterChrome {
         if (root instanceof ListView) {
             ListView lv = (ListView) root;
             lv.setDivider(null);
-            lv.setDividerHeight(TablePopups.dp(root.getContext(), 1));
+            lv.setDividerHeight(BetterTheme.dp(root.getContext(), 1));
         }
         if (root instanceof ViewGroup) {
             ViewGroup vg = (ViewGroup) root;
@@ -327,12 +323,12 @@ public final class BetterChrome {
         }
         if (drawer == null) return;
 
-        int inset = TablePopups.dp(activity, 10);
+        int inset = BetterTheme.dp(activity, 10);
         LiquidGlassDrawable sheet = new LiquidGlassDrawable(activity, dark, LiquidGlassDrawable.Variant.POPUP, 22f);
         drawer.setBackground(new InsetDrawable(sheet, inset, inset, inset, inset));
-        drawer.setElevation(TablePopups.dp(activity, 16));
+        drawer.setElevation(BetterTheme.dp(activity, 16));
         if (drawer.getPaddingLeft() < inset) {
-            drawer.setPadding(inset + TablePopups.dp(activity, 6), inset + TablePopups.dp(activity, 6), inset + TablePopups.dp(activity, 6), inset + TablePopups.dp(activity, 6));
+            drawer.setPadding(inset + BetterTheme.dp(activity, 6), inset + BetterTheme.dp(activity, 6), inset + BetterTheme.dp(activity, 6), inset + BetterTheme.dp(activity, 6));
         }
         polishDrawerChildren(drawer);
     }
@@ -348,7 +344,7 @@ public final class BetterChrome {
             if (cs != null) {
                 String low = cs.toString().trim().toLowerCase(Locale.ROOT);
                 if (low.contains("send feedback") || low.contains("feedback to microsoft") || low.equals("help & feedback")) {
-                    View row = (v.getParent() instanceof View && ((View) v.getParent()).getHeight() < TablePopups.dp(v.getContext(), 90))
+                    View row = (v.getParent() instanceof View && ((View) v.getParent()).getHeight() < BetterTheme.dp(v.getContext(), 90))
                         ? (View) v.getParent() : v;
                     row.setVisibility(View.GONE);
                     return;
@@ -378,7 +374,7 @@ public final class BetterChrome {
 
         Runnable r = () -> {
             FrameLayout root = (FrameLayout) content;
-            boolean dark = TablePopups.isDark(activity);
+            boolean dark = BetterTheme.isDark(activity);
             int fg = BetterTheme.textPrimary(dark);
             int accent = BetterTheme.accentBright(dark);
 
@@ -394,18 +390,18 @@ public final class BetterChrome {
             LinearLayout pill = new LinearLayout(activity);
             pill.setOrientation(LinearLayout.HORIZONTAL);
             pill.setGravity(Gravity.CENTER_VERTICAL);
-            int padH = TablePopups.dp(activity, 16);
-            int padV = TablePopups.dp(activity, 10);
+            int padH = BetterTheme.dp(activity, 16);
+            int padV = BetterTheme.dp(activity, 10);
             pill.setPadding(padH, padV, padH, padV);
             pill.setBackground(new LiquidGlassDrawable(activity, dark, LiquidGlassDrawable.Variant.POPUP, 24f));
-            pill.setElevation(TablePopups.dp(activity, 12));
+            pill.setElevation(BetterTheme.dp(activity, 12));
 
             ProgressBar spinner = new ProgressBar(activity, null, android.R.attr.progressBarStyleSmall);
             spinner.setIndeterminate(true);
             spinner.setIndeterminateTintList(ColorStateList.valueOf(accent));
-            int spSize = TablePopups.dp(activity, 18);
+            int spSize = BetterTheme.dp(activity, 18);
             LinearLayout.LayoutParams spLp = new LinearLayout.LayoutParams(spSize, spSize);
-            spLp.setMarginEnd(TablePopups.dp(activity, 10));
+            spLp.setMarginEnd(BetterTheme.dp(activity, 10));
             pill.addView(spinner, spLp);
 
             TextView tv = new TextView(activity);
@@ -418,10 +414,10 @@ public final class BetterChrome {
 
             TextView cancel = new TextView(activity);
             cancel.setText("×");
-            cancel.setTextColor(dark ? 0xFFB0B0BE : 0xFF555562);
+            cancel.setTextColor(BetterTheme.textSecondary(dark));
             cancel.setTextSize(18f);
             cancel.setGravity(Gravity.CENTER);
-            cancel.setPadding(TablePopups.dp(activity, 10), 0, TablePopups.dp(activity, 2), 0);
+            cancel.setPadding(BetterTheme.dp(activity, 10), 0, BetterTheme.dp(activity, 2), 0);
             cancel.setVisibility(allowCancel ? View.VISIBLE : View.GONE);
             cancel.setOnClickListener(v -> {
                 markCancellationRequested(dialogManager);
@@ -431,7 +427,7 @@ public final class BetterChrome {
 
             FrameLayout.LayoutParams flp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             flp.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
-            flp.bottomMargin = TablePopups.dp(activity, 28);
+            flp.bottomMargin = BetterTheme.dp(activity, 28);
             pill.setAlpha(0f);
             root.addView(pill, flp);
             pill.animate().alpha(1f).setDuration(150L).start();
@@ -518,13 +514,13 @@ public final class BetterChrome {
         try {
             View content = popup.getContentView();
             if (content == null) return;
-            boolean dark = TablePopups.isDark(activity);
-            int pad = TablePopups.dp(activity, 8);
+            boolean dark = BetterTheme.isDark(activity);
+            int pad = BetterTheme.dp(activity, 8);
             popup.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-            popup.setElevation(TablePopups.dp(activity, 14));
+            popup.setElevation(BetterTheme.dp(activity, 14));
             content.setBackground(new LiquidGlassDrawable(activity, dark, LiquidGlassDrawable.Variant.POPUP, 16f));
             content.setClipToOutline(true);
-            content.setElevation(TablePopups.dp(activity, 14));
+            content.setElevation(BetterTheme.dp(activity, 14));
             if (content.getPaddingLeft() < pad) {
                 content.setPadding(pad, pad, pad, pad);
             }
@@ -562,7 +558,7 @@ public final class BetterChrome {
         try {
             Window w = dialog.getWindow();
             if (w == null) return;
-            boolean dark = TablePopups.isDark(dialog.getContext());
+            boolean dark = BetterTheme.isDark(dialog.getContext());
             w.setBackgroundDrawable(new LiquidGlassDrawable(dialog.getContext(), dark, LiquidGlassDrawable.Variant.POPUP, 20f));
         } catch (Throwable t) {
             android.util.Log.w("BetterOneNote", "styleDialogBeforeShow failed", t);

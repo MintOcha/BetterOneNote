@@ -62,21 +62,19 @@ public final class TablePopups {
         OnTableInserted onInserted,
         Runnable onOpenTableTab
     ) {
-        boolean dark = isDark(activity);
-        int bg = dark ? 0xF5242428 : 0xF7FFFFFF;
-        int border = dark ? 0x33FFFFFF : 0x22000000;
-        int fg = dark ? 0xFFF3F3F7 : 0xFF1B1B1F;
-        int sub = dark ? 0xFFA8A8B3 : 0xFF5F5F6B;
+        boolean dark = BetterTheme.isDark(activity);
+        int fg = BetterTheme.textPrimary(dark);
+        int sub = BetterTheme.textSecondary(dark);
         int accent = BetterTheme.accent(dark);
-        int cellIdle = dark ? 0xFF34343B : 0xFFF0F0F5;
-        int cellBorder = dark ? 0xFF4A4A54 : 0xFFD0D0DA;
+        int cellIdle = BetterTheme.controlSurface(dark);
+        int cellBorder = BetterTheme.controlOutline(dark);
         int cellActive = accent;
 
         LinearLayout root = new LinearLayout(activity);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(activity, 14), dp(activity, 12), dp(activity, 14), dp(activity, 12));
+        root.setPadding(BetterTheme.dp(activity, 14), BetterTheme.dp(activity, 12), BetterTheme.dp(activity, 14), BetterTheme.dp(activity, 12));
         root.setBackground(new LiquidGlassDrawable(activity, dark, LiquidGlassDrawable.Variant.POPUP, 16f));
-        root.setElevation(dp(activity, 14));
+        root.setElevation(BetterTheme.dp(activity, 14));
 
         // Header row: title + live size badge
         LinearLayout headerRow = new LinearLayout(activity);
@@ -95,7 +93,7 @@ public final class TablePopups {
         sizeLabel.setTextSize(13f);
         sizeLabel.setTypeface(Typeface.DEFAULT_BOLD);
         headerRow.addView(sizeLabel);
-        root.addView(headerRow, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, dp(activity, 8)));
+        root.addView(headerRow, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, BetterTheme.dp(activity, 8)));
 
         final int[] selected = {3, 3}; // [rows, cols]
         final View[][] cells = new View[MAX_ROWS][MAX_COLS];
@@ -110,8 +108,8 @@ public final class TablePopups {
                     cells[r][c].setBackground(roundedBox(
                         active ? cellActive : cellIdle,
                         active ? cellActive : cellBorder,
-                        dp(activity, 4),
-                        dp(activity, 1)
+                        BetterTheme.dp(activity, 4),
+                        BetterTheme.dp(activity, 1)
                     ));
                 }
             }
@@ -120,14 +118,14 @@ public final class TablePopups {
         final PopupWindow popup = new PopupWindow(root, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, true);
         popup.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         popup.setOutsideTouchable(true);
-        popup.setElevation(dp(activity, 12));
+        popup.setElevation(BetterTheme.dp(activity, 12));
 
         // Interactive 6x8 grid
         GridLayout grid = new GridLayout(activity);
         grid.setRowCount(MAX_ROWS);
         grid.setColumnCount(MAX_COLS);
-        int cellSize = dp(activity, 26);
-        int cellGap = dp(activity, 3);
+        int cellSize = BetterTheme.dp(activity, 26);
+        int cellGap = BetterTheme.dp(activity, 3);
         for (int r = 0; r < MAX_ROWS; r++) {
             for (int c = 0; c < MAX_COLS; c++) {
                 final int row = r + 1;
@@ -164,7 +162,7 @@ public final class TablePopups {
             return false;
         });
         refreshGrid.run();
-        root.addView(grid, lp(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, dp(activity, 10)));
+        root.addView(grid, lp(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, BetterTheme.dp(activity, 10)));
 
         // Quick preset chips: 2x2, 3x3, 4x4
         LinearLayout presetRow = new LinearLayout(activity);
@@ -179,11 +177,11 @@ public final class TablePopups {
                 selected[1] = p[1];
                 refreshGrid.run();
             });
-            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, dp(activity, 32), 1f);
-            if (i < presets.length - 1) clp.rightMargin = dp(activity, 6);
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, BetterTheme.dp(activity, 32), 1f);
+            if (i < presets.length - 1) clp.rightMargin = BetterTheme.dp(activity, 6);
             presetRow.addView(chip, clp);
         }
-        root.addView(presetRow, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, dp(activity, 10)));
+        root.addView(presetRow, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, BetterTheme.dp(activity, 10)));
 
         // Dedicated Header Row toggle so the switch is never squeezed
         LinearLayout headerToggleRow = new LinearLayout(activity);
@@ -195,7 +193,7 @@ public final class TablePopups {
         headerLbl.setTextSize(13f);
         headerToggleRow.addView(headerLbl, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         headerToggleRow.addView(headerSwitch, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        root.addView(headerToggleRow, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, dp(activity, 2), 0, 0, dp(activity, 10)));
+        root.addView(headerToggleRow, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, BetterTheme.dp(activity, 2), 0, 0, BetterTheme.dp(activity, 10)));
 
         // Action row: "Edit Table" + Primary "Insert R×C" button
         LinearLayout actions = new LinearLayout(activity);
@@ -208,7 +206,7 @@ public final class TablePopups {
                 popup.dismiss();
                 onOpenTableTab.run();
             });
-            actions.addView(editBtn, lp(ViewGroup.LayoutParams.WRAP_CONTENT, dp(activity, 34), 0, 0, dp(activity, 8), 0));
+            actions.addView(editBtn, lp(ViewGroup.LayoutParams.WRAP_CONTENT, BetterTheme.dp(activity, 34), 0, 0, BetterTheme.dp(activity, 8), 0));
         }
 
         Button insertBtn = chipButton(activity, "Insert Table", Color.WHITE, accent, accent);
@@ -222,7 +220,7 @@ public final class TablePopups {
                 Toast.makeText(activity, "Tap inside the page first to place the cursor", Toast.LENGTH_SHORT).show();
             }
         });
-        actions.addView(insertBtn, lp(ViewGroup.LayoutParams.WRAP_CONTENT, dp(activity, 34), 0, 0, 0, 0));
+        actions.addView(insertBtn, lp(ViewGroup.LayoutParams.WRAP_CONTENT, BetterTheme.dp(activity, 34), 0, 0, 0, 0));
         root.addView(actions);
 
         showAnchored(popup, root, anchor, showAbove);
@@ -230,41 +228,39 @@ public final class TablePopups {
     }
 
     public static PopupWindow showCellShadingPicker(Activity activity, View anchor, boolean showAbove) {
-        boolean dark = isDark(activity);
-        int bg = dark ? 0xF5242428 : 0xF7FFFFFF;
-        int border = dark ? 0x33FFFFFF : 0x22000000;
-        int fg = dark ? 0xFFF3F3F7 : 0xFF1B1B1F;
-        int chipBg = dark ? 0xFF34343B : 0xFFF0F0F5;
-        int chipBorder = dark ? 0xFF4A4A54 : 0xFFD0D0DA;
+        boolean dark = BetterTheme.isDark(activity);
+        int fg = BetterTheme.textPrimary(dark);
+        int chipBg = BetterTheme.controlSurface(dark);
+        int chipBorder = BetterTheme.controlOutline(dark);
         int currentArgb = BetterPageBridge.getTableCellArgb();
 
         LinearLayout root = new LinearLayout(activity);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(activity, 14), dp(activity, 12), dp(activity, 14), dp(activity, 12));
+        root.setPadding(BetterTheme.dp(activity, 14), BetterTheme.dp(activity, 12), BetterTheme.dp(activity, 14), BetterTheme.dp(activity, 12));
         root.setBackground(new LiquidGlassDrawable(activity, dark, LiquidGlassDrawable.Variant.POPUP, 16f));
-        root.setElevation(dp(activity, 14));
+        root.setElevation(BetterTheme.dp(activity, 14));
 
         TextView title = new TextView(activity);
         title.setText("Cell Shading");
         title.setTextColor(fg);
         title.setTextSize(14f);
         title.setTypeface(Typeface.DEFAULT_BOLD);
-        root.addView(title, lp(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, dp(activity, 10)));
+        root.addView(title, lp(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, BetterTheme.dp(activity, 10)));
 
         final PopupWindow popup = new PopupWindow(root, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, true);
         popup.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         popup.setOutsideTouchable(true);
-        popup.setElevation(dp(activity, 12));
+        popup.setElevation(BetterTheme.dp(activity, 12));
 
         GridLayout grid = new GridLayout(activity);
         grid.setColumnCount(5);
-        int swatchSize = dp(activity, 32);
-        int gap = dp(activity, 5);
+        int swatchSize = BetterTheme.dp(activity, 32);
+        int gap = BetterTheme.dp(activity, 5);
         for (int color : SHADING_COLORS) {
             View swatch = new View(activity);
             boolean selected = currentArgb != 0 && (currentArgb & 0x00FFFFFF) == (color & 0x00FFFFFF);
             int strokeColor = selected ? BetterTheme.accent(dark) : (dark ? 0x55FFFFFF : 0x33000000);
-            int strokeWidth = dp(activity, selected ? 3 : 1);
+            int strokeWidth = BetterTheme.dp(activity, selected ? 3 : 1);
             GradientDrawable gd = new GradientDrawable();
             gd.setShape(GradientDrawable.OVAL);
             gd.setColor(color);
@@ -282,14 +278,14 @@ public final class TablePopups {
             });
             grid.addView(swatch);
         }
-        root.addView(grid, lp(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, dp(activity, 10)));
+        root.addView(grid, lp(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, BetterTheme.dp(activity, 10)));
 
         Button clearBtn = chipButton(activity, "No Fill", fg, chipBg, chipBorder);
         clearBtn.setOnClickListener(v -> {
             popup.dismiss();
             BetterPageBridge.setTableCellShadingArgb(0);
         });
-        root.addView(clearBtn, lp(ViewGroup.LayoutParams.MATCH_PARENT, dp(activity, 34), 0, 0, 0, 0));
+        root.addView(clearBtn, lp(ViewGroup.LayoutParams.MATCH_PARENT, BetterTheme.dp(activity, 34), 0, 0, 0, 0));
 
         showAnchored(popup, root, anchor, showAbove);
         return popup;
@@ -330,11 +326,11 @@ public final class TablePopups {
         int winW = (rootView != null && rootView.getWidth() > 0)
             ? rootView.getWidth()
             : anchor.getResources().getDisplayMetrics().widthPixels;
-        int margin = dp(anchor.getContext(), 8);
+        int margin = BetterTheme.dp(anchor.getContext(), 8);
         int maxX = Math.max(margin, winW - pw - margin);
         int x = Math.max(margin, Math.min(loc[0] + (anchor.getWidth() - pw) / 2, maxX));
         int y = showAbove ? (loc[1] - ph - margin) : (loc[1] + anchor.getHeight() + margin);
-        if (y < dp(anchor.getContext(), 24)) {
+        if (y < BetterTheme.dp(anchor.getContext(), 24)) {
             y = loc[1] + anchor.getHeight() + margin;
         }
         popup.showAtLocation(anchor, Gravity.NO_GRAVITY, x, y);
@@ -353,8 +349,8 @@ public final class TablePopups {
         b.setMinimumWidth(0);
         b.setMinimumHeight(0);
         b.setStateListAnimator(null);
-        b.setPadding(dp(ctx, 12), 0, dp(ctx, 12), 0);
-        b.setBackground(roundedBox(bgColor, borderColor, dp(ctx, 10), dp(ctx, 1)));
+        b.setPadding(BetterTheme.dp(ctx, 12), 0, BetterTheme.dp(ctx, 12), 0);
+        b.setBackground(roundedBox(bgColor, borderColor, BetterTheme.dp(ctx, 10), BetterTheme.dp(ctx, 1)));
         return b;
     }
 
@@ -371,13 +367,5 @@ public final class TablePopups {
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(w, h);
         p.setMargins(l, t, r, b);
         return p;
-    }
-
-    static boolean isDark(Context ctx) {
-        return BetterTheme.isDark(ctx);
-    }
-
-    static int dp(Context ctx, int value) {
-        return Math.round(value * ctx.getResources().getDisplayMetrics().density);
     }
 }

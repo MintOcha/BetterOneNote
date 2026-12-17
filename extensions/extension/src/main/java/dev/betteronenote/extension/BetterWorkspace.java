@@ -293,10 +293,10 @@ public final class BetterWorkspace implements Application.ActivityLifecycleCallb
         boolean dark = BetterTheme.isDark(act);
         int fg = BetterTheme.textPrimary(dark);
         int muted = BetterTheme.textSecondary(dark);
-        int chipBg = dark ? 0x26FFFFFF : 0x12000000;
-        int chipBorder = dark ? 0x33FFFFFF : 0x22000000;
+        int chipBg = BetterTheme.controlFill(dark);
+        int chipBorder = BetterTheme.controlBorder(dark);
 
-        int pad = TablePopups.dp(act, 18);
+        int pad = BetterTheme.dp(act, 18);
         LinearLayout root = new LinearLayout(act);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(pad, pad, pad, pad);
@@ -314,18 +314,18 @@ public final class BetterWorkspace implements Application.ActivityLifecycleCallb
         title.setTextColor(fg);
         title.setTextSize(17.5f);
         title.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
-        body.addView(title, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, TablePopups.dp(act, 10)));
+        body.addView(title, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, BetterTheme.dp(act, 10)));
 
         // --- Live Top Bar Preview Strip ---
         FrameLayout previewStrip = new FrameLayout(act);
         previewStrip.setClipToOutline(true);
         GradientDrawable clipOutline = new GradientDrawable();
-        clipOutline.setCornerRadius(TablePopups.dp(act, 12));
+        clipOutline.setCornerRadius(BetterTheme.dp(act, 12));
         previewStrip.setBackground(clipOutline);
         LinearLayout previewInner = new LinearLayout(act);
         previewInner.setOrientation(LinearLayout.HORIZONTAL);
         previewInner.setGravity(Gravity.CENTER_VERTICAL);
-        previewInner.setPadding(TablePopups.dp(act, 12), 0, TablePopups.dp(act, 12), 0);
+        previewInner.setPadding(BetterTheme.dp(act, 12), 0, BetterTheme.dp(act, 12), 0);
 
         TextView previewTitle = new TextView(act);
         previewTitle.setText("≡   Recent Pages");
@@ -337,11 +337,11 @@ public final class BetterWorkspace implements Application.ActivityLifecycleCallb
         previewPill.setText("Home");
         previewPill.setTextSize(11.5f);
         previewPill.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
-        previewPill.setPadding(TablePopups.dp(act, 12), TablePopups.dp(act, 4), TablePopups.dp(act, 12), TablePopups.dp(act, 4));
+        previewPill.setPadding(BetterTheme.dp(act, 12), BetterTheme.dp(act, 4), BetterTheme.dp(act, 12), BetterTheme.dp(act, 4));
         previewInner.addView(previewPill, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        previewStrip.addView(previewInner, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, TablePopups.dp(act, 48)));
-        body.addView(previewStrip, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, TablePopups.dp(act, 48), 0, 0, 0, TablePopups.dp(act, 14)));
+        previewStrip.addView(previewInner, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, BetterTheme.dp(act, 48)));
+        body.addView(previewStrip, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, BetterTheme.dp(act, 48), 0, 0, 0, BetterTheme.dp(act, 14)));
 
         final int[] selectedAccent = {BetterTheme.baseAccent()};
         final int[] selectedHeaderMode = {BetterTheme.headerStyle()};
@@ -351,24 +351,24 @@ public final class BetterWorkspace implements Application.ActivityLifecycleCallb
 
         // --- Section 1: Top Bar Background Mode ---
         TextView barLabel = makeSectionLabel(act, "Top Bar Background", muted);
-        body.addView(barLabel, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, TablePopups.dp(act, 6)));
+        body.addView(barLabel, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, BetterTheme.dp(act, 6)));
 
         LinearLayout modeRow = new LinearLayout(act);
         modeRow.setOrientation(LinearLayout.HORIZONTAL);
         final Button[] modeBtns = new Button[3];
         for (int i = 0; i < 3; i++) {
             Button mb = TablePopups.chipButton(act, BetterTheme.HEADER_STYLE_LABELS[i], fg, chipBg, chipBorder);
-            LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(0, TablePopups.dp(act, 34), 1f);
-            if (i > 0) mlp.setMarginStart(TablePopups.dp(act, 6));
+            LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(0, BetterTheme.dp(act, 34), 1f);
+            if (i > 0) mlp.setMarginStart(BetterTheme.dp(act, 6));
             modeRow.addView(mb, mlp);
             modeBtns[i] = mb;
         }
-        body.addView(modeRow, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, TablePopups.dp(act, 10)));
+        body.addView(modeRow, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, BetterTheme.dp(act, 10)));
 
         // --- Mode Sub-panel A: Solid Top Bar Color (compact Hue/Sat/Val + HEX, zero clipping) ---
         LinearLayout solidPanel = new LinearLayout(act);
         solidPanel.setOrientation(LinearLayout.VERTICAL);
-        body.addView(solidPanel, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, TablePopups.dp(act, 10)));
+        body.addView(solidPanel, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, BetterTheme.dp(act, 10)));
 
         // --- Mode Sub-panel B: Custom Banner Image ---
         LinearLayout imagePanel = new LinearLayout(act);
@@ -381,43 +381,43 @@ public final class BetterWorkspace implements Application.ActivityLifecycleCallb
         Button matchAccentBtn = TablePopups.chipButton(act, "Match Accent", fg, chipBg, chipBorder);
         Button clearImgBtn = TablePopups.chipButton(act, "Remove", fg, chipBg, chipBorder);
 
-        LinearLayout.LayoutParams pickLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, TablePopups.dp(act, 34));
-        pickLp.setMarginEnd(TablePopups.dp(act, 6));
+        LinearLayout.LayoutParams pickLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, BetterTheme.dp(act, 34));
+        pickLp.setMarginEnd(BetterTheme.dp(act, 6));
         imgBtnRow.addView(pickImgBtn, pickLp);
-        imgBtnRow.addView(cropImgBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, TablePopups.dp(act, 34)));
-        imagePanel.addView(imgBtnRow, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, TablePopups.dp(act, 6)));
+        imgBtnRow.addView(cropImgBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, BetterTheme.dp(act, 34)));
+        imagePanel.addView(imgBtnRow, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, BetterTheme.dp(act, 6)));
 
         LinearLayout imgSecondaryRow = new LinearLayout(act);
         imgSecondaryRow.setOrientation(LinearLayout.HORIZONTAL);
-        LinearLayout.LayoutParams matchLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, TablePopups.dp(act, 34));
-        matchLp.setMarginEnd(TablePopups.dp(act, 6));
+        LinearLayout.LayoutParams matchLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, BetterTheme.dp(act, 34));
+        matchLp.setMarginEnd(BetterTheme.dp(act, 6));
         imgSecondaryRow.addView(matchAccentBtn, matchLp);
-        imgSecondaryRow.addView(clearImgBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, TablePopups.dp(act, 34)));
-        imagePanel.addView(imgSecondaryRow, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, TablePopups.dp(act, 10)));
+        imgSecondaryRow.addView(clearImgBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, BetterTheme.dp(act, 34)));
+        imagePanel.addView(imgSecondaryRow, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, BetterTheme.dp(act, 10)));
 
         TextView posLbl = makeSectionLabel(act, "Vertical Position (" + selectedPosY[0] + "%)", muted);
         imagePanel.addView(posLbl);
         SeekBar posSeek = new SeekBar(act);
         posSeek.setMax(100);
         posSeek.setProgress(selectedPosY[0]);
-        imagePanel.addView(posSeek, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, TablePopups.dp(act, 6)));
+        imagePanel.addView(posSeek, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, BetterTheme.dp(act, 6)));
 
         TextView scrimLbl = makeSectionLabel(act, "Dim Overlay (" + selectedScrim[0] + "%)", muted);
         imagePanel.addView(scrimLbl);
         SeekBar scrimSeek = new SeekBar(act);
         scrimSeek.setMax(65);
         scrimSeek.setProgress(selectedScrim[0]);
-        imagePanel.addView(scrimSeek, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, TablePopups.dp(act, 6)));
+        imagePanel.addView(scrimSeek, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, BetterTheme.dp(act, 6)));
 
-        body.addView(imagePanel, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, TablePopups.dp(act, 10)));
+        body.addView(imagePanel, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, BetterTheme.dp(act, 10)));
 
         // --- Section 2: Accent & Tint Color (compact Hue/Sat/Val + HEX, zero clipping) ---
         TextView accentLabel = makeSectionLabel(act, "Accent & Tint Color", muted);
-        body.addView(accentLabel, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, TablePopups.dp(act, 2), 0, TablePopups.dp(act, 6)));
+        body.addView(accentLabel, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, BetterTheme.dp(act, 2), 0, BetterTheme.dp(act, 6)));
 
         LinearLayout accentPanel = new LinearLayout(act);
         accentPanel.setOrientation(LinearLayout.VERTICAL);
-        body.addView(accentPanel, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, TablePopups.dp(act, 14)));
+        body.addView(accentPanel, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, BetterTheme.dp(act, 14)));
 
         // --- Footer actions ---
         LinearLayout actions = new LinearLayout(act);
@@ -425,13 +425,13 @@ public final class BetterWorkspace implements Application.ActivityLifecycleCallb
         actions.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
 
         Button resetBtn = TablePopups.chipButton(act, "Reset", fg, chipBg, chipBorder);
-        LinearLayout.LayoutParams resetLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, TablePopups.dp(act, 36));
-        resetLp.setMarginEnd(TablePopups.dp(act, 8));
+        LinearLayout.LayoutParams resetLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, BetterTheme.dp(act, 36));
+        resetLp.setMarginEnd(BetterTheme.dp(act, 8));
         actions.addView(resetBtn, resetLp);
 
         Button applyBtn = TablePopups.chipButton(act, "Apply", BetterTheme.onAccent(dark), BetterTheme.accent(dark), BetterTheme.accent(dark));
         applyBtn.setTypeface(Typeface.DEFAULT_BOLD);
-        actions.addView(applyBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, TablePopups.dp(act, 36)));
+        actions.addView(applyBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, BetterTheme.dp(act, 36)));
         body.addView(actions, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         final ColorControl[] solidCtrl = {null};
@@ -447,8 +447,8 @@ public final class BetterWorkspace implements Application.ActivityLifecycleCallb
                 modeBtns[i].setBackground(TablePopups.roundedBox(
                     active ? acc : chipBg,
                     active ? acc : chipBorder,
-                    TablePopups.dp(act, 10),
-                    TablePopups.dp(act, 1)
+                    BetterTheme.dp(act, 10),
+                    BetterTheme.dp(act, 1)
                 ));
             }
             solidPanel.setVisibility(selectedHeaderMode[0] == BetterTheme.HEADER_SOLID ? View.VISIBLE : View.GONE);
@@ -470,20 +470,20 @@ public final class BetterWorkspace implements Application.ActivityLifecycleCallb
                     : (dark ? BetterTheme.DARK_HEADER : BetterTheme.LIGHT_HEADER);
                 GradientDrawable bg = new GradientDrawable();
                 bg.setColor(barBg);
-                bg.setCornerRadius(TablePopups.dp(act, 12));
-                bg.setStroke(TablePopups.dp(act, 1), chipBorder);
+                bg.setCornerRadius(BetterTheme.dp(act, 12));
+                bg.setStroke(BetterTheme.dp(act, 1), chipBorder);
                 previewStrip.setBackground(bg);
                 previewTitle.setTextColor(BetterTheme.isColorLight(barBg) ? 0xFF1C1C22 : Color.WHITE);
             }
             GradientDrawable pillBg = new GradientDrawable();
             pillBg.setColor(acc);
-            pillBg.setCornerRadius(TablePopups.dp(act, 12));
+            pillBg.setCornerRadius(BetterTheme.dp(act, 12));
             previewPill.setBackground(pillBg);
             previewPill.setTextColor(onAcc);
 
-            applyBtn.setBackground(TablePopups.roundedBox(acc, acc, TablePopups.dp(act, 10), TablePopups.dp(act, 1)));
+            applyBtn.setBackground(TablePopups.roundedBox(acc, acc, BetterTheme.dp(act, 10), BetterTheme.dp(act, 1)));
             applyBtn.setTextColor(onAcc);
-            pickImgBtn.setBackground(TablePopups.roundedBox(acc, acc, TablePopups.dp(act, 10), TablePopups.dp(act, 1)));
+            pickImgBtn.setBackground(TablePopups.roundedBox(acc, acc, BetterTheme.dp(act, 10), BetterTheme.dp(act, 1)));
             pickImgBtn.setTextColor(onAcc);
         };
 
@@ -613,14 +613,14 @@ public final class BetterWorkspace implements Application.ActivityLifecycleCallb
         topRow.setGravity(Gravity.CENTER_VERTICAL);
 
         View previewDot = new View(act);
-        int dotPx = TablePopups.dp(act, 30);
+        int dotPx = BetterTheme.dp(act, 30);
         LinearLayout.LayoutParams dotLp = new LinearLayout.LayoutParams(dotPx, dotPx);
-        dotLp.setMarginEnd(TablePopups.dp(act, 10));
+        dotLp.setMarginEnd(BetterTheme.dp(act, 10));
         topRow.addView(previewDot, dotLp);
 
         EditText hexInput = makeHexEdit(act, fg, muted, chipBg, chipBorder, holder[0]);
         topRow.addView(hexInput, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        parent.addView(topRow, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, TablePopups.dp(act, 8)));
+        parent.addView(topRow, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, BetterTheme.dp(act, 8)));
 
         // Hue rainbow bar
         SeekBar hueBar = new SeekBar(act);
@@ -630,9 +630,9 @@ public final class BetterWorkspace implements Application.ActivityLifecycleCallb
             GradientDrawable.Orientation.LEFT_RIGHT,
             new int[]{0xFFFF0000, 0xFFFFFF00, 0xFF00FF00, 0xFF00FFFF, 0xFF0000FF, 0xFFFF00FF, 0xFFFF0000}
         );
-        hueTrack.setCornerRadius(TablePopups.dp(act, 6));
+        hueTrack.setCornerRadius(BetterTheme.dp(act, 6));
         hueBar.setProgressDrawable(hueTrack);
-        parent.addView(hueBar, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, TablePopups.dp(act, 28), 0, 0, 0, TablePopups.dp(act, 6)));
+        parent.addView(hueBar, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, BetterTheme.dp(act, 28), 0, 0, 0, BetterTheme.dp(act, 6)));
 
         // Saturation + Brightness compact row
         LinearLayout svRow = new LinearLayout(act);
@@ -656,7 +656,7 @@ public final class BetterWorkspace implements Application.ActivityLifecycleCallb
         valCol.addView(valBar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         LinearLayout.LayoutParams satLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        satLp.setMarginEnd(TablePopups.dp(act, 8));
+        satLp.setMarginEnd(BetterTheme.dp(act, 8));
         svRow.addView(satCol, satLp);
         svRow.addView(valCol, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         parent.addView(svRow, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -665,7 +665,7 @@ public final class BetterWorkspace implements Application.ActivityLifecycleCallb
             GradientDrawable pBg = new GradientDrawable();
             pBg.setShape(GradientDrawable.OVAL);
             pBg.setColor(holder[0]);
-            pBg.setStroke(TablePopups.dp(act, 2), dark ? 0x66FFFFFF : 0x33000000);
+            pBg.setStroke(BetterTheme.dp(act, 2), dark ? 0x66FFFFFF : 0x33000000);
             previewDot.setBackground(pBg);
         };
         updateDot.run();
@@ -761,10 +761,10 @@ public final class BetterWorkspace implements Application.ActivityLifecycleCallb
         et.setText(String.format(Locale.US, "#%06X", initialColor & 0x00FFFFFF));
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(chipBg);
-        bg.setCornerRadius(TablePopups.dp(ctx, 10));
-        bg.setStroke(TablePopups.dp(ctx, 1), chipBorder);
+        bg.setCornerRadius(BetterTheme.dp(ctx, 10));
+        bg.setStroke(BetterTheme.dp(ctx, 1), chipBorder);
         et.setBackground(bg);
-        et.setPadding(TablePopups.dp(ctx, 10), TablePopups.dp(ctx, 7), TablePopups.dp(ctx, 10), TablePopups.dp(ctx, 7));
+        et.setPadding(BetterTheme.dp(ctx, 10), BetterTheme.dp(ctx, 7), BetterTheme.dp(ctx, 10), BetterTheme.dp(ctx, 7));
         return et;
     }
 
