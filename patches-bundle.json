@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-17T05:37:15",
-  "description": "## [1.5.6](https://github.com/MintOcha/BetterOneNote/compare/v1.5.5...v1.5.6) (2026-12-17)\n\n### 🐛 Bug Fixes\n\n* reliably tint Light Mode toolbar menu icons (Search/Undo/Redo) purple and fix Settings text contrast ([70cfee8](https://github.com/MintOcha/BetterOneNote/commit/70cfee8b94e841750009ff9aa27599e51aa89f1a))",
-  "download_url": "https://github.com/MintOcha/BetterOneNote/releases/download/v1.5.6/patches-1.5.6.mpp",
+  "created_at": "2026-12-17T05:42:10",
+  "description": "## [1.5.7](https://github.com/MintOcha/BetterOneNote/compare/v1.5.6...v1.5.7) (2026-12-17)\n\n### 🐛 Bug Fixes\n\n* centralize theme engine (BetterTheme), use dark Light Mode toolbar icons, and add Settings accent/glass/header pickers ([dede098](https://github.com/MintOcha/BetterOneNote/commit/dede098b6314a41d715b5c972f42e10b99bc3ac6))",
+  "download_url": "https://github.com/MintOcha/BetterOneNote/releases/download/v1.5.7/patches-1.5.7.mpp",
   "signature_download_url": "",
-  "version": "1.5.6"
+  "version": "1.5.7"
 }
