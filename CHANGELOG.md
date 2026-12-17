@@ -1,3 +1,9 @@
+## [1.5.1](https://github.com/MintOcha/BetterOneNote/compare/v1.5.0...v1.5.1) (2026-12-17)
+
+### 🐛 Bug Fixes
+
+* real native sync diagnostics, Fluent UI icons, bottom status pill, and multi-window popup positioning ([aa6224a](https://github.com/MintOcha/BetterOneNote/commit/aa6224a91a36b781e4e30423a34efed3b4e1f260))
+
 ## [1.5.0](https://github.com/MintOcha/BetterOneNote/compare/v1.4.1...v1.5.0) (2026-12-16)
 
 ### ✨ New Features
