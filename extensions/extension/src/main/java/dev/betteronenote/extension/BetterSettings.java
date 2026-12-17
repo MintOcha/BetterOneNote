@@ -9,6 +9,9 @@ public final class BetterSettings {
     private static final String KEY_SHARPER_PRINTOUTS = "sharper_pdf_printouts";
     private static final String KEY_COMPACT_RIBBON = "ribbon_collapsed";
     private static final String KEY_CACHED_FONTS = "cached_font_names";
+    private static final String KEY_ACCENT_COLOR = "accent_color";
+    private static final String KEY_LIQUID_GLASS = "liquid_glass_enabled";
+    private static final String KEY_HEADER_STYLE = "header_style";
 
     private static volatile SharedPreferences prefs;
     private static volatile Context appContext;
@@ -62,5 +65,29 @@ public final class BetterSettings {
         if (prefs != null && raw != null && !raw.isEmpty()) {
             prefs.edit().putString(KEY_CACHED_FONTS, raw).apply();
         }
+    }
+
+    public static int accentColor() {
+        return prefs != null ? prefs.getInt(KEY_ACCENT_COLOR, BetterTheme.DEFAULT_ACCENT) : BetterTheme.DEFAULT_ACCENT;
+    }
+
+    public static void setAccentColor(int argb) {
+        if (prefs != null) prefs.edit().putInt(KEY_ACCENT_COLOR, argb | 0xFF000000).apply();
+    }
+
+    public static boolean liquidGlass() {
+        return prefs == null || prefs.getBoolean(KEY_LIQUID_GLASS, true);
+    }
+
+    public static void setLiquidGlass(boolean enabled) {
+        if (prefs != null) prefs.edit().putBoolean(KEY_LIQUID_GLASS, enabled).apply();
+    }
+
+    public static int headerStyle() {
+        return prefs != null ? prefs.getInt(KEY_HEADER_STYLE, BetterTheme.HEADER_ADAPTIVE) : BetterTheme.HEADER_ADAPTIVE;
+    }
+
+    public static void setHeaderStyle(int style) {
+        if (prefs != null) prefs.edit().putInt(KEY_HEADER_STYLE, style).apply();
     }
 }

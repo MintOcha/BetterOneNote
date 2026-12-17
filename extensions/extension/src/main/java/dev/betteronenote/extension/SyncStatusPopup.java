@@ -29,7 +29,7 @@ public final class SyncStatusPopup {
         int muted = dark ? 0xFFA2A2B2 : 0xFF606070;
         int chipBg = dark ? 0x26FFFFFF : 0x12000000;
         int chipBorder = dark ? 0x33FFFFFF : 0x22000000;
-        int accent = dark ? 0xFF9B51E0 : 0xFF7719AA;
+        int accent = BetterTheme.accent(dark);
 
         int cardW = TablePopups.dp(activity, 312);
         int padH = TablePopups.dp(activity, 14);
@@ -88,7 +88,7 @@ public final class SyncStatusPopup {
         copyLp.setMarginEnd(TablePopups.dp(activity, 6));
         actions.addView(copyErrBtn, copyLp);
 
-        Button syncBtn = TablePopups.chipButton(activity, "Sync Now", Color.WHITE, accent, accent);
+        Button syncBtn = TablePopups.chipButton(activity, "Sync Now", BetterTheme.onAccent(dark), accent, accent);
         syncBtn.setTypeface(Typeface.DEFAULT_BOLD);
         actions.addView(syncBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, TablePopups.dp(activity, 34)));
 

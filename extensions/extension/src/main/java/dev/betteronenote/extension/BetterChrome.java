@@ -54,6 +54,7 @@ public final class BetterChrome {
 
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final WeakHashMap<Activity, Boolean> appliedDarkTheme = new WeakHashMap<>();
+    private static final WeakHashMap<Activity, Integer> appliedThemeVersion = new WeakHashMap<>();
 
     // Non-blocking floating Liquid Glass progress pill state (replaces blocking ONMProgressDialog!)
     private static LinearLayout progressPillView;
@@ -66,6 +67,7 @@ public final class BetterChrome {
 
     public static void onActivityDestroyed(Activity activity) {
         appliedDarkTheme.remove(activity);
+        appliedThemeVersion.remove(activity);
         if (progressPillView != null && progressPillView.getContext() == activity) {
             removeProgressPillImmediate();
         }
@@ -77,23 +79,27 @@ public final class BetterChrome {
      */
     public static void applyChrome(Activity activity) {
         if (activity == null) return;
-        boolean dark = TablePopups.isDark(activity);
-        int headerBg = dark ? DARK_HEADER : LIGHT_HEADER;
-        int sidebarBg = dark ? DARK_SIDEBAR : LIGHT_SIDEBAR;
+        boolean dark = BetterTheme.isDark(activity);
+        int ver = BetterTheme.version();
+        int headerBg = BetterTheme.headerBg(dark);
+        int sidebarBg = BetterTheme.sidebarBg(dark);
 
         // Always enforce header banner color & native icon tinting (fast no-op when already applied;
         // catches OneNote repainting the toolbar purple or replacing menu icons after navigation).
         enforceHeaderBannerAndIcons(activity, dark, headerBg);
 
-        Boolean prev = appliedDarkTheme.get(activity);
-        if (prev != null && prev == dark) {
+        Boolean prevDark = appliedDarkTheme.get(activity);
+        Integer prevVer = appliedThemeVersion.get(activity);
+        if (prevDark != null && prevDark == dark && prevVer != null && prevVer == ver) {
             return;
         }
         appliedDarkTheme.put(activity, dark);
+        appliedThemeVersion.put(activity, ver);
 
         Window w = activity.getWindow();
         if (w != null) {
             w.setNavigationBarColor(sidebarBg);
+            applySystemBarIconPolarity(w, BetterTheme.lightStatusBarIcons(dark));
         }
 
         // Clean flat sidebar surface (no rounded card peeking out behind ListViews!)
@@ -113,9 +119,9 @@ public final class BetterChrome {
         Window w = activity.getWindow();
         if (w != null && w.getStatusBarColor() != headerBg) {
             w.setStatusBarColor(headerBg);
-            applySystemBarIconPolarity(w, !dark);
+            applySystemBarIconPolarity(w, BetterTheme.lightStatusBarIcons(dark));
         } else if (w != null && appliedDarkTheme.get(activity) == null) {
-            applySystemBarIconPolarity(w, !dark);
+            applySystemBarIconPolarity(w, BetterTheme.lightStatusBarIcons(dark));
         }
 
         View appbar = BetterRibbon.byName(activity, "appbar");
@@ -168,8 +174,8 @@ public final class BetterChrome {
      */
     private static void tintNativeToolbar(View toolbar, boolean dark) {
         if (!(toolbar instanceof ViewGroup)) return;
-        int iconFg = dark ? 0xFFE8E8F0 : 0xFF7719AA;
-        int textFg = dark ? 0xFFE8E8F0 : 0xFF1C1C22;
+        int iconFg = BetterTheme.toolbarIcon(dark);
+        int textFg = BetterTheme.toolbarText(dark);
         ColorStateList iconTint = ColorStateList.valueOf(iconFg);
 
         tintDrawableMethod(toolbar, "getNavigationIcon", iconFg);
@@ -335,8 +341,8 @@ public final class BetterChrome {
         Runnable r = () -> {
             FrameLayout root = (FrameLayout) content;
             boolean dark = TablePopups.isDark(activity);
-            int fg = dark ? 0xFFF2F2F8 : 0xFF1A1A20;
-            int accent = dark ? 0xFFB57BFF : 0xFF7719AA;
+            int fg = BetterTheme.textPrimary(dark);
+            int accent = BetterTheme.accentBright(dark);
 
             if (progressPillView != null && progressPillView.getParent() == root) {
                 if (progressPillText != null) progressPillText.setText(text);
