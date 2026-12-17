@@ -1,3 +1,9 @@
+## [1.5.7](https://github.com/MintOcha/BetterOneNote/compare/v1.5.6...v1.5.7) (2026-12-17)
+
+### 🐛 Bug Fixes
+
+* centralize theme engine (BetterTheme), use dark Light Mode toolbar icons, and add Settings accent/glass/header pickers ([dede098](https://github.com/MintOcha/BetterOneNote/commit/dede098b6314a41d715b5c972f42e10b99bc3ac6))
+
 ## [1.5.6](https://github.com/MintOcha/BetterOneNote/compare/v1.5.5...v1.5.6) (2026-12-17)
 
 ### 🐛 Bug Fixes

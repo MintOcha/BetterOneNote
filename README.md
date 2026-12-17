@@ -213,7 +213,7 @@ BetterOneNote follows a two-layer Morphe design:
 ## Patches Index
 
 <!-- PATCHES_START -->
-> **[v1.5.6](https://github.com/MintOcha/BetterOneNote/releases/tag/v1.5.6)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**4 patches** across **1 app**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.5.7](https://github.com/MintOcha/BetterOneNote/releases/tag/v1.5.7)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**4 patches** across **1 app**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
