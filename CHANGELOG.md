@@ -1,3 +1,9 @@
+## [1.6.1](https://github.com/MintOcha/BetterOneNote/compare/v1.6.0...v1.6.1) (2026-12-17)
+
+### 🐛 Bug Fixes
+
+* neutral settings rows, top-bar banner crop, and compact color picker ([ef9baf8](https://github.com/MintOcha/BetterOneNote/commit/ef9baf877bac5dc8816390ae57823f18388ce2ef)), closes [#RRGGBB](https://github.com/MintOcha/BetterOneNote/issues/RRGGBB)
+
 ## [1.6.0](https://github.com/MintOcha/BetterOneNote/compare/v1.5.7...v1.6.0) (2026-12-17)
 
 ### ✨ New Features
