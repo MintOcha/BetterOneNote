@@ -9,7 +9,9 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.StateListDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
@@ -254,10 +256,13 @@ public final class BetterWorkspace implements Application.ActivityLifecycleCallb
 
     @SuppressWarnings("deprecation")
     public static final class BannerPickerFragment extends Fragment {
+        public BannerPickerFragment() {}
+
         void openPicker() {
             Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
             intent.addCategory(Intent.CATEGORY_OPENABLE);
             intent.setType("image/*");
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             startActivityForResult(intent, REQ_PICK_BANNER);
         }
 
@@ -352,7 +357,6 @@ public final class BetterWorkspace implements Application.ActivityLifecycleCallb
         modeRow.setOrientation(LinearLayout.HORIZONTAL);
         final Button[] modeBtns = new Button[3];
         for (int i = 0; i < 3; i++) {
-            final int modeIdx = i;
             Button mb = TablePopups.chipButton(act, BetterTheme.HEADER_STYLE_LABELS[i], fg, chipBg, chipBorder);
             LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(0, TablePopups.dp(act, 34), 1f);
             if (i > 0) mlp.setMarginStart(TablePopups.dp(act, 6));
@@ -361,12 +365,9 @@ public final class BetterWorkspace implements Application.ActivityLifecycleCallb
         }
         body.addView(modeRow, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, TablePopups.dp(act, 10)));
 
-        // --- Mode Sub-panel A: Solid Top Bar Color ---
+        // --- Mode Sub-panel A: Solid Top Bar Color (compact Hue/Sat/Val + HEX, zero clipping) ---
         LinearLayout solidPanel = new LinearLayout(act);
         solidPanel.setOrientation(LinearLayout.VERTICAL);
-        final View[] solidSwatches = new View[BetterTheme.PRESET_COLORS.length];
-        EditText solidHexInput = makeHexEdit(act, fg, muted, chipBg, chipBorder, selectedHeaderColor[0]);
-        View solidPreviewDot = new View(act);
         body.addView(solidPanel, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, TablePopups.dp(act, 10)));
 
         // --- Mode Sub-panel B: Custom Banner Image ---
@@ -376,18 +377,23 @@ public final class BetterWorkspace implements Application.ActivityLifecycleCallb
         LinearLayout imgBtnRow = new LinearLayout(act);
         imgBtnRow.setOrientation(LinearLayout.HORIZONTAL);
         Button pickImgBtn = TablePopups.chipButton(act, "Choose Image", Color.WHITE, BetterTheme.accent(dark), BetterTheme.accent(dark));
+        Button cropImgBtn = TablePopups.chipButton(act, "Crop", fg, chipBg, chipBorder);
         Button matchAccentBtn = TablePopups.chipButton(act, "Match Accent", fg, chipBg, chipBorder);
         Button clearImgBtn = TablePopups.chipButton(act, "Remove", fg, chipBg, chipBorder);
 
         LinearLayout.LayoutParams pickLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, TablePopups.dp(act, 34));
         pickLp.setMarginEnd(TablePopups.dp(act, 6));
         imgBtnRow.addView(pickImgBtn, pickLp);
+        imgBtnRow.addView(cropImgBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, TablePopups.dp(act, 34)));
+        imagePanel.addView(imgBtnRow, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, TablePopups.dp(act, 6)));
 
+        LinearLayout imgSecondaryRow = new LinearLayout(act);
+        imgSecondaryRow.setOrientation(LinearLayout.HORIZONTAL);
         LinearLayout.LayoutParams matchLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, TablePopups.dp(act, 34));
         matchLp.setMarginEnd(TablePopups.dp(act, 6));
-        imgBtnRow.addView(matchAccentBtn, matchLp);
-        imgBtnRow.addView(clearImgBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, TablePopups.dp(act, 34)));
-        imagePanel.addView(imgBtnRow, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, TablePopups.dp(act, 10)));
+        imgSecondaryRow.addView(matchAccentBtn, matchLp);
+        imgSecondaryRow.addView(clearImgBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, TablePopups.dp(act, 34)));
+        imagePanel.addView(imgSecondaryRow, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, TablePopups.dp(act, 10)));
 
         TextView posLbl = makeSectionLabel(act, "Vertical Position (" + selectedPosY[0] + "%)", muted);
         imagePanel.addView(posLbl);
@@ -405,15 +411,12 @@ public final class BetterWorkspace implements Application.ActivityLifecycleCallb
 
         body.addView(imagePanel, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, TablePopups.dp(act, 10)));
 
-        // --- Section 2: Accent & Tint Color ---
+        // --- Section 2: Accent & Tint Color (compact Hue/Sat/Val + HEX, zero clipping) ---
         TextView accentLabel = makeSectionLabel(act, "Accent & Tint Color", muted);
         body.addView(accentLabel, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, TablePopups.dp(act, 2), 0, TablePopups.dp(act, 6)));
 
         LinearLayout accentPanel = new LinearLayout(act);
         accentPanel.setOrientation(LinearLayout.VERTICAL);
-        final View[] accentSwatches = new View[BetterTheme.PRESET_COLORS.length];
-        EditText accentHexInput = makeHexEdit(act, fg, muted, chipBg, chipBorder, selectedAccent[0]);
-        View accentPreviewDot = new View(act);
         body.addView(accentPanel, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, TablePopups.dp(act, 14)));
 
         // --- Footer actions ---
@@ -431,12 +434,13 @@ public final class BetterWorkspace implements Application.ActivityLifecycleCallb
         actions.addView(applyBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, TablePopups.dp(act, 36)));
         body.addView(actions, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        final Runnable[] refreshHolder = {null};
+        final ColorControl[] solidCtrl = {null};
+        final ColorControl[] accentCtrl = {null};
+
         final Runnable refreshAll = () -> {
             int acc = selectedAccent[0];
             int onAcc = BetterTheme.isColorLight(acc) ? 0xFF141418 : Color.WHITE;
 
-            // Update mode tabs
             for (int i = 0; i < modeBtns.length; i++) {
                 boolean active = (i == selectedHeaderMode[0]);
                 modeBtns[i].setTextColor(active ? onAcc : fg);
@@ -451,10 +455,9 @@ public final class BetterWorkspace implements Application.ActivityLifecycleCallb
             imagePanel.setVisibility(selectedHeaderMode[0] == BetterTheme.HEADER_IMAGE ? View.VISIBLE : View.GONE);
 
             boolean hasImg = BetterTheme.getBannerBitmap(act) != null;
-            matchAccentBtn.setVisibility(hasImg ? View.VISIBLE : View.GONE);
-            clearImgBtn.setVisibility(hasImg ? View.VISIBLE : View.GONE);
+            cropImgBtn.setVisibility(hasImg ? View.VISIBLE : View.GONE);
+            imgSecondaryRow.setVisibility(hasImg ? View.VISIBLE : View.GONE);
 
-            // Update preview strip
             if (selectedHeaderMode[0] == BetterTheme.HEADER_IMAGE && hasImg) {
                 BetterTheme.BannerDrawable bd = new BetterTheme.BannerDrawable(
                     BetterTheme.getBannerBitmap(act), selectedPosY[0], selectedScrim[0], 0
@@ -478,20 +481,14 @@ public final class BetterWorkspace implements Application.ActivityLifecycleCallb
             previewPill.setBackground(pillBg);
             previewPill.setTextColor(onAcc);
 
-            // Update primary buttons
             applyBtn.setBackground(TablePopups.roundedBox(acc, acc, TablePopups.dp(act, 10), TablePopups.dp(act, 1)));
             applyBtn.setTextColor(onAcc);
             pickImgBtn.setBackground(TablePopups.roundedBox(acc, acc, TablePopups.dp(act, 10), TablePopups.dp(act, 1)));
             pickImgBtn.setTextColor(onAcc);
-
-            refreshSwatches(act, dark, solidSwatches, solidPreviewDot, selectedHeaderColor[0]);
-            refreshSwatches(act, dark, accentSwatches, accentPreviewDot, selectedAccent[0]);
         };
-        refreshHolder[0] = refreshAll;
 
-        // Wire swatch grids + hex listeners with live refresh
-        buildSwatchSection(act, solidPanel, solidSwatches, solidPreviewDot, solidHexInput, selectedHeaderColor, refreshAll);
-        buildSwatchSection(act, accentPanel, accentSwatches, accentPreviewDot, accentHexInput, selectedAccent, refreshAll);
+        solidCtrl[0] = buildCompactColorPicker(act, solidPanel, dark, fg, muted, chipBg, chipBorder, selectedHeaderColor, refreshAll);
+        accentCtrl[0] = buildCompactColorPicker(act, accentPanel, dark, fg, muted, chipBg, chipBorder, selectedAccent, refreshAll);
 
         for (int i = 0; i < modeBtns.length; i++) {
             final int modeIdx = i;
@@ -527,12 +524,22 @@ public final class BetterWorkspace implements Application.ActivityLifecycleCallb
             selectedHeaderMode[0] = BetterTheme.HEADER_IMAGE;
             refreshAll.run();
             pref.setSummary(buildAppearanceSummary());
+            BannerCropDialog.show(act, () -> {
+                refreshAll.run();
+                pref.setSummary(buildAppearanceSummary());
+            });
+        }));
+
+        cropImgBtn.setOnClickListener(v -> BannerCropDialog.show(act, () -> {
+            selectedHeaderMode[0] = BetterTheme.HEADER_IMAGE;
+            refreshAll.run();
+            pref.setSummary(buildAppearanceSummary());
         }));
 
         matchAccentBtn.setOnClickListener(v -> {
             int vib = BetterTheme.bannerVibrantAccent();
             selectedAccent[0] = vib;
-            accentHexInput.setText(String.format(Locale.US, "#%06X", vib & 0x00FFFFFF));
+            if (accentCtrl[0] != null) accentCtrl[0].setColor(vib);
             refreshAll.run();
         });
 
@@ -578,12 +585,167 @@ public final class BetterWorkspace implements Application.ActivityLifecycleCallb
         dialog.show();
     }
 
+    private interface ColorControl {
+        void setColor(int argb);
+    }
+
+    /**
+     * Compact, zero-clipping HSV color picker: Hue rainbow slider + Saturation + Brightness + HEX input.
+     */
+    private static ColorControl buildCompactColorPicker(
+        Activity act,
+        LinearLayout parent,
+        boolean dark,
+        int fg,
+        int muted,
+        int chipBg,
+        int chipBorder,
+        int[] holder,
+        Runnable onChanged
+    ) {
+        final float[] hsv = new float[3];
+        Color.colorToHSV(holder[0], hsv);
+        final boolean[] updating = {false};
+
+        // Preview dot + #RRGGBB hex input
+        LinearLayout topRow = new LinearLayout(act);
+        topRow.setOrientation(LinearLayout.HORIZONTAL);
+        topRow.setGravity(Gravity.CENTER_VERTICAL);
+
+        View previewDot = new View(act);
+        int dotPx = TablePopups.dp(act, 30);
+        LinearLayout.LayoutParams dotLp = new LinearLayout.LayoutParams(dotPx, dotPx);
+        dotLp.setMarginEnd(TablePopups.dp(act, 10));
+        topRow.addView(previewDot, dotLp);
+
+        EditText hexInput = makeHexEdit(act, fg, muted, chipBg, chipBorder, holder[0]);
+        topRow.addView(hexInput, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        parent.addView(topRow, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, TablePopups.dp(act, 8)));
+
+        // Hue rainbow bar
+        SeekBar hueBar = new SeekBar(act);
+        hueBar.setMax(360);
+        hueBar.setProgress(Math.round(hsv[0]));
+        GradientDrawable hueTrack = new GradientDrawable(
+            GradientDrawable.Orientation.LEFT_RIGHT,
+            new int[]{0xFFFF0000, 0xFFFFFF00, 0xFF00FF00, 0xFF00FFFF, 0xFF0000FF, 0xFFFF00FF, 0xFFFF0000}
+        );
+        hueTrack.setCornerRadius(TablePopups.dp(act, 6));
+        hueBar.setProgressDrawable(hueTrack);
+        parent.addView(hueBar, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, TablePopups.dp(act, 28), 0, 0, 0, TablePopups.dp(act, 6)));
+
+        // Saturation + Brightness compact row
+        LinearLayout svRow = new LinearLayout(act);
+        svRow.setOrientation(LinearLayout.HORIZONTAL);
+        svRow.setGravity(Gravity.CENTER_VERTICAL);
+
+        LinearLayout satCol = new LinearLayout(act);
+        satCol.setOrientation(LinearLayout.VERTICAL);
+        satCol.addView(makeMiniLabel(act, "Saturation", muted));
+        SeekBar satBar = new SeekBar(act);
+        satBar.setMax(100);
+        satBar.setProgress(Math.round(hsv[1] * 100f));
+        satCol.addView(satBar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        LinearLayout valCol = new LinearLayout(act);
+        valCol.setOrientation(LinearLayout.VERTICAL);
+        valCol.addView(makeMiniLabel(act, "Brightness", muted));
+        SeekBar valBar = new SeekBar(act);
+        valBar.setMax(100);
+        valBar.setProgress(Math.round(hsv[2] * 100f));
+        valCol.addView(valBar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        LinearLayout.LayoutParams satLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        satLp.setMarginEnd(TablePopups.dp(act, 8));
+        svRow.addView(satCol, satLp);
+        svRow.addView(valCol, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        parent.addView(svRow, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        final Runnable updateDot = () -> {
+            GradientDrawable pBg = new GradientDrawable();
+            pBg.setShape(GradientDrawable.OVAL);
+            pBg.setColor(holder[0]);
+            pBg.setStroke(TablePopups.dp(act, 2), dark ? 0x66FFFFFF : 0x33000000);
+            previewDot.setBackground(pBg);
+        };
+        updateDot.run();
+
+        final Runnable applyFromSliders = () -> {
+            if (updating[0]) return;
+            updating[0] = true;
+            hsv[0] = hueBar.getProgress();
+            hsv[1] = satBar.getProgress() / 100f;
+            hsv[2] = valBar.getProgress() / 100f;
+            holder[0] = Color.HSVToColor(0xFF, hsv);
+            hexInput.setText(String.format(Locale.US, "#%06X", holder[0] & 0x00FFFFFF));
+            hexInput.setSelection(hexInput.getText().length());
+            updateDot.run();
+            updating[0] = false;
+            onChanged.run();
+        };
+
+        SeekBar.OnSeekBarChangeListener sliderListener = new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar sb, int p, boolean fromUser) { if (fromUser) applyFromSliders.run(); }
+            @Override public void onStartTrackingTouch(SeekBar sb) {}
+            @Override public void onStopTrackingTouch(SeekBar sb) {}
+        };
+        hueBar.setOnSeekBarChangeListener(sliderListener);
+        satBar.setOnSeekBarChangeListener(sliderListener);
+        valBar.setOnSeekBarChangeListener(sliderListener);
+
+        hexInput.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override
+            public void afterTextChanged(Editable s) {
+                if (updating[0] || s == null) return;
+                String raw = s.toString().trim();
+                if (!raw.startsWith("#")) raw = "#" + raw;
+                if (raw.length() == 7) {
+                    try {
+                        int parsed = Color.parseColor(raw) | 0xFF000000;
+                        updating[0] = true;
+                        holder[0] = parsed;
+                        Color.colorToHSV(parsed, hsv);
+                        hueBar.setProgress(Math.round(hsv[0]));
+                        satBar.setProgress(Math.round(hsv[1] * 100f));
+                        valBar.setProgress(Math.round(hsv[2] * 100f));
+                        updateDot.run();
+                        updating[0] = false;
+                        onChanged.run();
+                    } catch (IllegalArgumentException ignored) {}
+                }
+            }
+        });
+
+        return argb -> {
+            updating[0] = true;
+            holder[0] = argb | 0xFF000000;
+            Color.colorToHSV(holder[0], hsv);
+            hueBar.setProgress(Math.round(hsv[0]));
+            satBar.setProgress(Math.round(hsv[1] * 100f));
+            valBar.setProgress(Math.round(hsv[2] * 100f));
+            hexInput.setText(String.format(Locale.US, "#%06X", holder[0] & 0x00FFFFFF));
+            hexInput.setSelection(hexInput.getText().length());
+            updateDot.run();
+            updating[0] = false;
+        };
+    }
+
     private static TextView makeSectionLabel(Context ctx, String text, int color) {
         TextView tv = new TextView(ctx);
         tv.setText(text);
         tv.setTextColor(color);
         tv.setTextSize(12f);
         tv.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
+        return tv;
+    }
+
+    private static TextView makeMiniLabel(Context ctx, String text, int color) {
+        TextView tv = new TextView(ctx);
+        tv.setText(text);
+        tv.setTextColor(color);
+        tv.setTextSize(11f);
         return tv;
     }
 
@@ -606,109 +768,10 @@ public final class BetterWorkspace implements Application.ActivityLifecycleCallb
         return et;
     }
 
-    private static void buildSwatchSection(
-        Activity act,
-        LinearLayout parent,
-        View[] swatchViews,
-        View previewDot,
-        EditText hexInput,
-        int[] holder,
-        Runnable onChanged
-    ) {
-        final boolean[] syncingHex = {false};
-        int cols = 6;
-        int swPx = TablePopups.dp(act, 34);
-        int swGap = TablePopups.dp(act, 10);
-        for (int r = 0; r < 2; r++) {
-            LinearLayout row = new LinearLayout(act);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            row.setGravity(Gravity.CENTER);
-            for (int c = 0; c < cols; c++) {
-                int idx = r * cols + c;
-                if (idx >= BetterTheme.PRESET_COLORS.length) break;
-                final int colorVal = BetterTheme.PRESET_COLORS[idx];
-                View sv = new View(act);
-                sv.setContentDescription(BetterTheme.PRESET_NAMES[idx]);
-                sv.setOnClickListener(v -> {
-                    holder[0] = colorVal;
-                    syncingHex[0] = true;
-                    hexInput.setText(String.format(Locale.US, "#%06X", colorVal & 0x00FFFFFF));
-                    hexInput.setSelection(hexInput.getText().length());
-                    syncingHex[0] = false;
-                    if (onChanged != null) onChanged.run();
-                });
-                swatchViews[idx] = sv;
-                LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(swPx, swPx);
-                if (c > 0) slp.setMarginStart(swGap);
-                row.addView(sv, slp);
-            }
-            parent.addView(row, TablePopups.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, TablePopups.dp(act, 10)));
-        }
-
-        LinearLayout hexRow = new LinearLayout(act);
-        hexRow.setOrientation(LinearLayout.HORIZONTAL);
-        hexRow.setGravity(Gravity.CENTER_VERTICAL);
-        int dotPx = TablePopups.dp(act, 28);
-        LinearLayout.LayoutParams dotLp = new LinearLayout.LayoutParams(dotPx, dotPx);
-        dotLp.setMarginEnd(TablePopups.dp(act, 10));
-        if (previewDot.getParent() instanceof ViewGroup) {
-            ((ViewGroup) previewDot.getParent()).removeView(previewDot);
-        }
-        if (hexInput.getParent() instanceof ViewGroup) {
-            ((ViewGroup) hexInput.getParent()).removeView(hexInput);
-        }
-        hexRow.addView(previewDot, dotLp);
-        hexRow.addView(hexInput, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        parent.addView(hexRow, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-        if (onChanged != null) {
-            hexInput.addTextChangedListener(new TextWatcher() {
-                @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-                @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
-                @Override
-                public void afterTextChanged(Editable s) {
-                    if (syncingHex[0] || s == null) return;
-                    String raw = s.toString().trim();
-                    if (!raw.startsWith("#")) raw = "#" + raw;
-                    if (raw.length() == 7) {
-                        try {
-                            holder[0] = Color.parseColor(raw) | 0xFF000000;
-                            onChanged.run();
-                        } catch (IllegalArgumentException ignored) {}
-                    }
-                }
-            });
-        }
-    }
-
-    private static void refreshSwatches(Context ctx, boolean dark, View[] swatches, View previewDot, int selected) {
-        GradientDrawable pBg = new GradientDrawable();
-        pBg.setShape(GradientDrawable.OVAL);
-        pBg.setColor(selected);
-        pBg.setStroke(TablePopups.dp(ctx, 2), dark ? 0x66FFFFFF : 0x33000000);
-        previewDot.setBackground(pBg);
-
-        for (int i = 0; i < BetterTheme.PRESET_COLORS.length; i++) {
-            View sv = swatches[i];
-            if (sv == null) continue;
-            int c = BetterTheme.PRESET_COLORS[i];
-            boolean isSel = (c == selected);
-            GradientDrawable bg = new GradientDrawable();
-            bg.setShape(GradientDrawable.OVAL);
-            bg.setColor(c);
-            bg.setStroke(
-                TablePopups.dp(ctx, isSel ? 3 : 1),
-                isSel ? (dark ? Color.WHITE : 0xFF141418) : (dark ? 0x44FFFFFF : 0x26000000)
-            );
-            sv.setBackground(bg);
-            sv.setScaleX(isSel ? 1.12f : 1f);
-            sv.setScaleY(isSel ? 1.12f : 1f);
-        }
-    }
-
     @SuppressWarnings("deprecation")
     private static void applyPreferenceTextTheme(Context ctx, View view) {
         boolean dark = BetterTheme.isDark(ctx);
+        view.setBackground(makeRowBackground(dark));
         int titleColor = BetterTheme.textPrimary(dark);
         int summaryColor = BetterTheme.textSecondary(dark);
         View title = view.findViewById(android.R.id.title);
@@ -719,6 +782,21 @@ public final class BetterWorkspace implements Application.ActivityLifecycleCallb
         if (summary instanceof TextView) {
             ((TextView) summary).setTextColor(summaryColor);
         }
+    }
+
+    /**
+     * Neutral row feedback matching OneNote's native list_item_background. Deliberately ignores
+     * activated/checked states: OneNote's Settings ListView uses single-choice mode and the
+     * framework preference layout paints those states with the purple accent fill.
+     */
+    private static StateListDrawable makeRowBackground(boolean dark) {
+        int pressed = dark ? 0x29FFFFFF : 0x29000000;
+        StateListDrawable sl = new StateListDrawable();
+        sl.addState(new int[]{android.R.attr.state_pressed}, new ColorDrawable(pressed));
+        sl.addState(new int[]{android.R.attr.state_focused}, new ColorDrawable(pressed));
+        sl.addState(new int[]{android.R.attr.state_selected}, new ColorDrawable(pressed));
+        sl.addState(new int[0], new ColorDrawable(Color.TRANSPARENT));
+        return sl;
     }
 
     @SuppressWarnings("deprecation")

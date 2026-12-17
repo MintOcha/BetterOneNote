@@ -136,6 +136,10 @@ public final class BetterChrome {
 
         View appbar = BetterRibbon.byName(activity, "appbar");
         View toolbar = BetterRibbon.byName(activity, "toolbar");
+        View liveHeader = (appbar != null && appbar.getWidth() > 0 && appbar.getHeight() > 0) ? appbar : toolbar;
+        if (liveHeader != null && liveHeader.getWidth() > 0 && liveHeader.getHeight() > 0) {
+            BetterTheme.recordHeaderBounds(liveHeader.getWidth(), liveHeader.getHeight());
+        }
         if (appbar != null && appbar.getParent() instanceof View) {
             ensureSolidBackground((View) appbar.getParent(), statusBg);
         }
@@ -150,13 +154,9 @@ public final class BetterChrome {
                 if (appbar.getElevation() != 0f) appbar.setElevation(0f);
             }
             if (toolbar != null) {
-                if (appbar != null) {
-                    ensureSolidBackground(toolbar, Color.TRANSPARENT);
-                } else {
-                    Drawable cur = toolbar.getBackground();
-                    if (!(cur instanceof BetterTheme.BannerDrawable) || ((BetterTheme.BannerDrawable) cur).version != ver) {
-                        toolbar.setBackground(BetterTheme.createBannerDrawable(activity));
-                    }
+                Drawable cur = toolbar.getBackground();
+                if (!(cur instanceof BetterTheme.BannerDrawable) || ((BetterTheme.BannerDrawable) cur).version != ver) {
+                    toolbar.setBackground(BetterTheme.createBannerDrawable(activity));
                 }
                 if (toolbar.getElevation() != 0f) toolbar.setElevation(0f);
                 polishToolbarTypography(toolbar);

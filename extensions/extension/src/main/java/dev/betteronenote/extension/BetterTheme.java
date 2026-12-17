@@ -73,12 +73,15 @@ public final class BetterTheme {
     };
 
     private static final String BANNER_FILENAME = "better_banner.jpg";
+    private static final String BANNER_SOURCE_FILENAME = "better_banner_source.jpg";
 
+    private static volatile float lastHeaderAspect = 0f;
     private static volatile int themeVersion = 1;
     private static volatile Method cachedOnmDarkModeMethod;
     private static volatile boolean onmDarkModeLookupDone = false;
 
     private static volatile Bitmap cachedBanner;
+    private static volatile Bitmap cachedBannerSource;
     private static volatile boolean bannerLoadAttempted = false;
     private static volatile int cachedBannerTopColor = DARK_HEADER;
     private static volatile boolean cachedBannerIsLight = false;
@@ -88,6 +91,24 @@ public final class BetterTheme {
 
     public static int version() {
         return themeVersion;
+    }
+
+    /** Records the live header bounds so the crop dialog matches the real top bar aspect ratio. */
+    public static void recordHeaderBounds(int w, int h) {
+        if (w > 0 && h > 0 && w >= h * 2) {
+            lastHeaderAspect = (float) w / (float) h;
+        }
+    }
+
+    public static float headerAspect(Context ctx) {
+        float a = lastHeaderAspect;
+        if (a >= 2f && a <= 30f) return a;
+        if (ctx != null) {
+            float density = ctx.getResources().getDisplayMetrics().density;
+            float wDp = ctx.getResources().getDisplayMetrics().widthPixels / Math.max(1f, density);
+            a = wDp / 64f;
+        }
+        return Math.max(4f, Math.min(24f, a > 0f ? a : 12f));
     }
 
     public static void bumpVersion() {
@@ -226,6 +247,34 @@ public final class BetterTheme {
         return app != null ? new File(app.getFilesDir(), BANNER_FILENAME) : null;
     }
 
+    private static File bannerSourceFile(Context ctx) {
+        Context app = ctx != null ? ctx.getApplicationContext() : BetterSettings.appContext();
+        if (app == null) app = ctx;
+        return app != null ? new File(app.getFilesDir(), BANNER_SOURCE_FILENAME) : null;
+    }
+
+    public static Bitmap getCachedBannerSource() {
+        Bitmap b = cachedBannerSource;
+        return (b != null && !b.isRecycled()) ? b : null;
+    }
+
+    /** Full-resolution source image behind the active banner, used for non-destructive re-cropping. */
+    public static Bitmap getBannerSourceBitmap(Context ctx) {
+        Bitmap cached = getCachedBannerSource();
+        if (cached != null) return cached;
+        File f = bannerSourceFile(ctx);
+        if (f != null && f.isFile()) {
+            try {
+                Bitmap bmp = BitmapFactory.decodeFile(f.getAbsolutePath());
+                if (bmp != null) {
+                    cachedBannerSource = bmp;
+                    return bmp;
+                }
+            } catch (Throwable ignored) {}
+        }
+        return getBannerBitmap(ctx);
+    }
+
     public static Bitmap getBannerBitmap(Context ctx) {
         if (!BetterSettings.bannerEnabled()) return null;
         if (cachedBanner != null && !cachedBanner.isRecycled()) return cachedBanner;
@@ -282,6 +331,11 @@ public final class BetterTheme {
             }
             if (decoded == null) return false;
 
+            File src = bannerSourceFile(ctx);
+            if (src == null) return false;
+            try (FileOutputStream fos = new FileOutputStream(src)) {
+                decoded.compress(Bitmap.CompressFormat.JPEG, 92, fos);
+            }
             File out = bannerFile(ctx);
             if (out == null) return false;
             try (FileOutputStream fos = new FileOutputStream(out)) {
@@ -289,13 +343,36 @@ public final class BetterTheme {
             }
 
             cachedBanner = decoded;
+            cachedBannerSource = decoded;
             bannerLoadAttempted = true;
             BetterSettings.setBannerEnabled(true);
             BetterSettings.setHeaderStyle(HEADER_IMAGE);
             analyzeBanner(decoded);
             bumpVersion();
             return true;
-        } catch (Throwable ignored) {
+        } catch (Throwable t) {
+            android.util.Log.w("BetterOneNote", "saveBannerFromUri failed", t);
+            return false;
+        }
+    }
+
+    public static boolean saveBannerBitmap(Context ctx, Bitmap bmp) {
+        if (ctx == null || bmp == null) return false;
+        try {
+            File out = bannerFile(ctx);
+            if (out == null) return false;
+            try (FileOutputStream fos = new FileOutputStream(out)) {
+                bmp.compress(Bitmap.CompressFormat.JPEG, 92, fos);
+            }
+            cachedBanner = bmp;
+            bannerLoadAttempted = true;
+            BetterSettings.setBannerEnabled(true);
+            BetterSettings.setHeaderStyle(HEADER_IMAGE);
+            analyzeBanner(bmp);
+            bumpVersion();
+            return true;
+        } catch (Throwable t) {
+            android.util.Log.w("BetterOneNote", "saveBannerBitmap failed", t);
             return false;
         }
     }
@@ -306,7 +383,13 @@ public final class BetterTheme {
             //noinspection ResultOfMethodCallIgnored
             f.delete();
         }
+        File src = bannerSourceFile(ctx);
+        if (src != null && src.exists()) {
+            //noinspection ResultOfMethodCallIgnored
+            src.delete();
+        }
         cachedBanner = null;
+        cachedBannerSource = null;
         bannerLoadAttempted = true;
         BetterSettings.setBannerEnabled(false);
         if (headerStyle() == HEADER_IMAGE) {
@@ -533,6 +616,6 @@ public final class BetterTheme {
 
         @Override
         @SuppressWarnings("deprecation")
-        public int getOpacity() { return PixelFormat.OPAQUE; }
+        public int getOpacity() { return PixelFormat.TRANSLUCENT; }
     }
 }
