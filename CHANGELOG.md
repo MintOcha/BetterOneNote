@@ -1,3 +1,9 @@
+## [1.5.4](https://github.com/MintOcha/BetterOneNote/compare/v1.5.3...v1.5.4) (2026-12-17)
+
+### 🐛 Bug Fixes
+
+* only show bottom sync status pill on errors and conflicts ([4bf3f45](https://github.com/MintOcha/BetterOneNote/commit/4bf3f454d479a2cbdcda87a7ea7a23250b5b26be))
+
 ## [1.5.3](https://github.com/MintOcha/BetterOneNote/compare/v1.5.2...v1.5.3) (2026-12-17)
 
 ### 🐛 Bug Fixes
