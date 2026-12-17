@@ -37,7 +37,7 @@
 
 - **Zero-root installation** — Patches native anti-tamper checks, strips `sharedUserId` conflicts, and preserves Microsoft sign-in (MSAL).
 - **Tablet-first productivity** — Top-bar Liquid Glass ribbon, full contextual table editing, unlimited custom ink presets, and hardware keyboard shortcuts.
-- **Native sync visibility** — Official Microsoft Fluent UI sync icons, real-time `ONMSyncState` tracking, a floating bottom status pill, and hover/click error diagnostics.
+- **Native sync visibility** — Official Microsoft Fluent UI sync icons, real-time `ONMSyncState` tracking, and tap-to-inspect sync diagnostics with one-tap Copy Error.
 - **Input reliability** — Fixes the infamous newline cursor-jump bug and enables direct image pasting from Android keyboards, clipboards, and drag-and-drop.
 
 ---
@@ -46,11 +46,10 @@
 
 ### Live Sync Diagnostics & Fluent UI Icons
 
-BetterOneNote reads OneNote's native sync state (`ONMSyncState`, `hasUnsyncChanges()`, `showSyncErrorIcon()`, `hasMergeConflict()`, `isLocal()`, `isReadOnly()`, and `isPasswordProtected()`) and surfaces it through **official Microsoft Fluent UI System Icons** in both the top toolbar and a floating Android-style bottom status pill.
+BetterOneNote reads OneNote's native sync state (`ONMSyncState`, `hasUnsyncChanges()`, `showSyncErrorIcon()`, `hasMergeConflict()`, `isLocal()`, `isReadOnly()`, and `isPasswordProtected()`) and surfaces it through **official Microsoft Fluent UI System Icons** in the top toolbar.
 
 - **Eight distinct states** — Synced (green checkmark), Uncommitted changes (orange upload), Syncing (blue rotating arrows), Offline (slashed cloud), Local notebook (tablet), Read-only / Locked (padlock), Merge conflict (warning), and Sync error (red exclamation).
-- **Failure-only bottom pill** — Stays completely hidden during normal editing and syncing, surfacing near the bottom center only on sync errors or merge conflicts (`Sync error · <reason>`, `Sync conflict · Tap for details`).
-- **Click & hover inspection** — Hover (mouse, trackpad, or stylus) to preview sync details and errors without stealing focus, or tap to trigger an immediate sync, inspect last-synced timestamps, and jump straight to OneNote's native Sync Details screen.
+- **Tap-to-inspect diagnostics** — Hover for a native tooltip summary, or tap the sync icon to trigger an immediate sync, inspect last-synced timestamps, copy the full error with **Copy Error**, or open OneNote's native Sync Details screen.
 
 ![View ribbon and sync indicator](assets/screenshots/ribbon-view.jpg)
 
@@ -135,7 +134,7 @@ Create unlimited custom pen and highlighter presets across 16 colors and 5 offic
 | **Font, Styles & size pickers** | ⚠️ Broken offline | ✅ | ✅ Offline searchable fonts, styles & 15-stop size bar |
 | **Custom pens & highlighters** | ❌ Fixed 4 + 2 | ✅ | ✅ Unlimited presets (16 colors × 5 widths) |
 | **Stylus-only drawing** | ⚠️ Missing on many tablets | ✅ | ✅ Native Settings toggle |
-| **Sync status & diagnostics** | ❌ Buried in menus | ✅ | ✅ Fluent UI icons, bottom pill, hover/click error details |
+| **Sync status & diagnostics** | ❌ Buried in menus | ✅ | ✅ Fluent UI icons, click popover, Copy Error |
 | **Progress dialogs** | ❌ Blocking modal | ✅ | ✅ Non-blocking Liquid Glass pill |
 | **PDF printout sharpness** | ⚠️ Low resolution | ⚠️ Stock | ✅ Up to 2.5× high-res (memory-capped) |
 | **Non-root re-signed install** | — | — | ✅ `libplat.so` + MSAL spoof + `sharedUserId` strip |
@@ -207,7 +206,7 @@ GITHUB_TOKEN="$(gh auth token)" \
 BetterOneNote follows a two-layer Morphe design:
 
 - **`patches/`** — Minimal 1–5 line smali hooks matched by resilient bytecode fingerprints.
-- **`extensions/`** — Clean, self-contained Java runtime modules merged into the APK (`BetterImagePaste`, `BetterRibbon`, `BetterPageBridge`, `FluentIcons`, `SyncStatusPill`, `SyncStatusPopup`, `FontStylePopups`, `FontSizePopup`, `TablePopups`, `PenPresets`, `GlassIcons`, `LiquidGlassDrawable`, `BetterChrome`, `BetterCanvas`, `NonRootSpoof`).
+- **`extensions/`** — Clean, self-contained Java runtime modules merged into the APK (`BetterImagePaste`, `BetterRibbon`, `BetterPageBridge`, `FluentIcons`, `SyncStatusPopup`, `FontStylePopups`, `FontSizePopup`, `TablePopups`, `PenPresets`, `GlassIcons`, `LiquidGlassDrawable`, `BetterChrome`, `BetterCanvas`, `NonRootSpoof`).
 
 ---
 

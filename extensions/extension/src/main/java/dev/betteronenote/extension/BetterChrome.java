@@ -307,11 +307,6 @@ public final class BetterChrome {
         }
     }
 
-    public static boolean isProgressPillVisible() {
-        return progressPillView != null && progressPillView.getParent() != null
-            && progressPillView.getVisibility() == View.VISIBLE;
-    }
-
     // --- Non-blocking Floating Liquid Glass Progress Pill (replaces modal ONMProgressDialog) ---
     public static boolean showProgressPill(Object dialogManager, String message, boolean nonCancelable, boolean requireForce, boolean allowUpdate) {
         Activity activity = BetterWorkspace.getTopActivity();
