@@ -72,7 +72,7 @@ Replaces the stretched mobile toolbar with a compact top-bar navigation capsule 
 
 ### Custom Top Bar Banners
 
-![Custom top-bar banner demo](assets/screenshots/banner-topbar.jpg)
+![Custom top-bar banner demo](assets/screenshots/banner-demo.jpg)
 
 Pick any image in OneNote's **Settings → Appearance, accent & top bar**, then drag and pinch-crop it against the real top-bar aspect ratio. BetterOneNote keeps the original source for non-destructive re-cropping and adds vertical framing, scrim strength, and one-tap accent matching.
 
