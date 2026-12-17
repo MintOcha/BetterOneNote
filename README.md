@@ -49,7 +49,7 @@
 BetterOneNote reads OneNote's native sync state (`ONMSyncState`, `hasUnsyncChanges()`, `showSyncErrorIcon()`, `hasMergeConflict()`, `isLocal()`, `isReadOnly()`, and `isPasswordProtected()`) and surfaces it through **official Microsoft Fluent UI System Icons** in both the top toolbar and a floating Android-style bottom status pill.
 
 - **Eight distinct states** — Synced (green checkmark), Uncommitted changes (orange upload), Syncing (blue rotating arrows), Offline (slashed cloud), Local notebook (tablet), Read-only / Locked (padlock), Merge conflict (warning), and Sync error (red exclamation).
-- **Bottom status pill** — Appears near the bottom center of the canvas with concise status text (`Uncommitted changes · Sync`, `Syncing…`, `Offline · Saved locally`, `Sync error · <reason>`), automatically clearing progress pills and auto-dismissing after sync completes.
+- **Failure-only bottom pill** — Stays completely hidden during normal editing and syncing, surfacing near the bottom center only on sync errors or merge conflicts (`Sync error · <reason>`, `Sync conflict · Tap for details`).
 - **Click & hover inspection** — Hover (mouse, trackpad, or stylus) to preview sync details and errors without stealing focus, or tap to trigger an immediate sync, inspect last-synced timestamps, and jump straight to OneNote's native Sync Details screen.
 
 ![View ribbon and sync indicator](assets/screenshots/ribbon-view.jpg)

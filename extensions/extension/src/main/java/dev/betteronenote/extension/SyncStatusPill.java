@@ -1,7 +1,5 @@
 package dev.betteronenote.extension;
 
-import android.animation.ObjectAnimator;
-import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.graphics.Typeface;
 import android.os.Handler;
@@ -11,7 +9,6 @@ import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.animation.LinearInterpolator;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -20,11 +17,10 @@ import android.widget.TextView;
 
 /**
  * Android-style floating Liquid Glass sync pill anchored near the bottom-center of the page canvas.
- * Shows the official Fluent UI sync icon alongside concise status text, supports one-tap sync
- * (when uncommitted changes exist) or error/status inspection on click or hover.
+ * Stays completely hidden during normal editing/syncing and only surfaces for sync failures
+ * (errors and merge conflicts), with click/hover inspection for exact failure details.
  */
 public final class SyncStatusPill {
-    private static final long AUTO_HIDE_SYNCED_MS = 2200L;
     private static final long HOVER_OPEN_DELAY_MS = 180L;
 
     private final Activity activity;
@@ -37,7 +33,6 @@ public final class SyncStatusPill {
     private final TextView labelView;
     private final TextView dismissBtn;
 
-    private ObjectAnimator spinAnimator;
     private PopupWindow hoverPopup;
     private PopupWindow clickPopup;
 
@@ -55,7 +50,6 @@ public final class SyncStatusPill {
     private boolean positionDirty = true;
     private float targetY = 0f;
 
-    private final Runnable autoHideTask = this::fadeOutAndHide;
     private final Runnable openHoverTask = this::openHoverPreview;
 
     private void openHoverPreview() {
@@ -107,11 +101,6 @@ public final class SyncStatusPill {
 
         this.container.setOnClickListener(v -> {
             dismissHoverPopup();
-            int cur = BetterPageBridge.getSyncState();
-            if (cur == BetterPageBridge.SYNC_PENDING) {
-                BetterPageBridge.triggerManualSync(activity);
-                return;
-            }
             dismissClickPopup();
             clickPopup = SyncStatusPopup.show(activity, v, true, false);
         });
@@ -139,9 +128,7 @@ public final class SyncStatusPill {
     }
 
     public void detach() {
-        main.removeCallbacks(autoHideTask);
         main.removeCallbacks(openHoverTask);
-        stopSpin();
         dismissHoverPopup();
         dismissClickPopup();
         if (attached && container.getParent() instanceof ViewGroup) {
@@ -154,11 +141,9 @@ public final class SyncStatusPill {
         if (ribbonVisible == visible) return;
         ribbonVisible = visible;
         if (!visible) {
-            main.removeCallbacks(autoHideTask);
             main.removeCallbacks(openHoverTask);
             dismissHoverPopup();
             dismissClickPopup();
-            stopSpin();
             container.animate().cancel();
             container.setVisibility(View.GONE);
             container.setAlpha(0f);
@@ -171,47 +156,28 @@ public final class SyncStatusPill {
         if (!attached) return;
         applyThemeIfNeeded();
         int prev = lastState;
-        boolean stateChanged = (prev != state);
-        lastState = state;
-        if (stateChanged) {
+        if (prev != state) {
             userDismissed = false;
         }
+        lastState = state;
 
-        main.removeCallbacks(autoHideTask);
+        boolean isFailure = (state == BetterPageBridge.SYNC_ERROR || state == BetterPageBridge.SYNC_CONFLICT);
+        if (!isFailure) {
+            dismissHoverPopup();
+            fadeOutAndHide();
+            return;
+        }
+
         BetterPageBridge.SyncSnapshot snap = BetterPageBridge.getSyncSnapshot(activity);
         boolean dark = TablePopups.isDark(activity);
 
-        stopSpin();
         iconView.setImageDrawable(FluentIcons.createSyncIcon(activity, state, 18, dark));
         labelView.setText(snap.pillText);
         container.setTooltipText(snap.detail);
         container.setContentDescription(snap.pillText);
-
-        boolean allowDismiss = (state != BetterPageBridge.SYNC_ACTIVE && state != BetterPageBridge.SYNC_OK);
-        dismissBtn.setVisibility(allowDismiss ? View.VISIBLE : View.GONE);
-
-        if (state == BetterPageBridge.SYNC_ACTIVE) {
-            spinAnimator = ObjectAnimator.ofFloat(iconView, View.ROTATION, 0f, 360f);
-            spinAnimator.setDuration(950L);
-            spinAnimator.setRepeatCount(ValueAnimator.INFINITE);
-            spinAnimator.setInterpolator(new LinearInterpolator());
-            spinAnimator.start();
-        }
+        dismissBtn.setVisibility(View.VISIBLE);
 
         if (!ribbonVisible) return;
-
-        if (state == BetterPageBridge.SYNC_OK) {
-            // Only show the brief "Synced" confirmation pill right after a real sync finishes.
-            boolean showConfirmation = isLiveEvent && (prev == BetterPageBridge.SYNC_ACTIVE || prev == BetterPageBridge.SYNC_PENDING);
-            if (showConfirmation) {
-                showPill();
-                main.postDelayed(autoHideTask, AUTO_HIDE_SYNCED_MS);
-            } else {
-                fadeOutAndHide();
-            }
-            return;
-        }
-
         if (!userDismissed) {
             showPill();
         }
@@ -280,10 +246,7 @@ public final class SyncStatusPill {
             .alpha(0f)
             .y(targetY + dp(6))
             .setDuration(180L)
-            .withEndAction(() -> {
-                stopSpin();
-                container.setVisibility(View.GONE);
-            })
+            .withEndAction(() -> container.setVisibility(View.GONE))
             .start();
     }
 
@@ -295,14 +258,6 @@ public final class SyncStatusPill {
         container.setBackground(new LiquidGlassDrawable(activity, dark, LiquidGlassDrawable.Variant.POPUP, 22f));
         labelView.setTextColor(dark ? 0xFFF2F2F8 : 0xFF1A1A20);
         dismissBtn.setTextColor(dark ? 0xFFA2A2B2 : 0xFF606070);
-    }
-
-    private void stopSpin() {
-        if (spinAnimator != null) {
-            spinAnimator.cancel();
-            spinAnimator = null;
-        }
-        iconView.setRotation(0f);
     }
 
     private void dismissHoverPopup() {
