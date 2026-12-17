@@ -1,3 +1,9 @@
+## [1.5.5](https://github.com/MintOcha/BetterOneNote/compare/v1.5.4...v1.5.5) (2026-12-17)
+
+### 🐛 Bug Fixes
+
+* remove bottom sync pill and hover popup; add Copy Error button to sync popover ([bf77cd8](https://github.com/MintOcha/BetterOneNote/commit/bf77cd841d4f8bb34c5760652fb933e9ed097126))
+
 ## [1.5.4](https://github.com/MintOcha/BetterOneNote/compare/v1.5.3...v1.5.4) (2026-12-17)
 
 ### 🐛 Bug Fixes
