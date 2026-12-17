@@ -318,13 +318,23 @@ public final class TablePopups {
         content.measure(wSpec, hSpec);
         int pw = fixedW > 0 ? fixedW : content.getMeasuredWidth();
         int ph = fixedH > 0 ? fixedH : content.getMeasuredHeight();
+
+        // showAtLocation(anchor, Gravity.NO_GRAVITY, x, y) positions the sub-window relative to
+        // anchor's parent window (same frame as AOSP PopupWindow.findDropDownPosition). Using
+        // getLocationInWindow + rootView dimensions avoids double-counting the window's screen
+        // offset in freeform / multi-window mode.
         int[] loc = new int[2];
-        anchor.getLocationOnScreen(loc);
-        int screenW = anchor.getResources().getDisplayMetrics().widthPixels;
-        int x = Math.max(dp(anchor.getContext(), 8), Math.min(loc[0] + (anchor.getWidth() - pw) / 2, screenW - pw - dp(anchor.getContext(), 8)));
-        int y = showAbove ? (loc[1] - ph - dp(anchor.getContext(), 8)) : (loc[1] + anchor.getHeight() + dp(anchor.getContext(), 8));
+        anchor.getLocationInWindow(loc);
+        View rootView = anchor.getRootView();
+        int winW = (rootView != null && rootView.getWidth() > 0)
+            ? rootView.getWidth()
+            : anchor.getResources().getDisplayMetrics().widthPixels;
+        int margin = dp(anchor.getContext(), 8);
+        int maxX = Math.max(margin, winW - pw - margin);
+        int x = Math.max(margin, Math.min(loc[0] + (anchor.getWidth() - pw) / 2, maxX));
+        int y = showAbove ? (loc[1] - ph - margin) : (loc[1] + anchor.getHeight() + margin);
         if (y < dp(anchor.getContext(), 24)) {
-            y = loc[1] + anchor.getHeight() + dp(anchor.getContext(), 8);
+            y = loc[1] + anchor.getHeight() + margin;
         }
         popup.showAtLocation(anchor, Gravity.NO_GRAVITY, x, y);
     }

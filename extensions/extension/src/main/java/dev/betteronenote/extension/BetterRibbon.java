@@ -11,6 +11,8 @@ import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
 import android.text.TextUtils;
 import android.view.Gravity;
@@ -59,6 +61,18 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
     private final Button[] tabButtons = new Button[MODE_TITLES.length];
     private final Button collapseBtn;
     private final Button toolbarSyncBtn;
+    private final SyncStatusPill syncPill;
+    private final Handler uiHandler = new Handler(Looper.getMainLooper());
+    private PopupWindow syncHoverPopup;
+    private final Runnable openSyncHoverTask = new Runnable() {
+        @Override
+        public void run() {
+            if (!attached || toolbarSyncBtn.getVisibility() != View.VISIBLE) return;
+            if (activePopup != null && activePopup.isShowing()) return;
+            dismissSyncHoverPopup();
+            syncHoverPopup = SyncStatusPopup.show(activity, toolbarSyncBtn, false, true);
+        }
+    };
     private ObjectAnimator syncSpinAnimator;
 
     // 2. Truly floating Liquid Glass tool pill overlaid at top-center of canvasLayout (ZERO solid gutter bar!)
@@ -93,6 +107,7 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
     private boolean cachedVisDark = false;
     private boolean cachedVisInitialized = false;
     private int cachedSyncState = -1;
+    private boolean cachedSyncDark = false;
     private int cachedCanvasLeft = Integer.MIN_VALUE;
     private int cachedCanvasTop = Integer.MIN_VALUE;
     private int cachedCanvasW = -1;
@@ -169,7 +184,25 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
 
         // Live Sync Status button placed cleanly to the left of Search in Toolbar
         this.toolbarSyncBtn = makeToolbarSyncBtn();
-        this.toolbarSyncBtn.setOnClickListener(v -> BetterPageBridge.triggerManualSync());
+        this.toolbarSyncBtn.setOnClickListener(v -> {
+            dismissSyncHoverPopup();
+            dismissPopup();
+            activePopup = SyncStatusPopup.show(activity, v);
+        });
+        this.toolbarSyncBtn.setOnHoverListener((v, event) -> {
+            int action = event.getActionMasked();
+            if (action == MotionEvent.ACTION_HOVER_ENTER) {
+                uiHandler.removeCallbacks(openSyncHoverTask);
+                uiHandler.postDelayed(openSyncHoverTask, 180L);
+            } else if (action == MotionEvent.ACTION_HOVER_EXIT) {
+                uiHandler.removeCallbacks(openSyncHoverTask);
+                dismissSyncHoverPopup();
+            }
+            return false;
+        });
+
+        // Floating Android-style Liquid Glass bottom sync status pill
+        this.syncPill = new SyncStatusPill(activity, rootContent, canvasLayout);
 
         // --- 2. Truly Floating Liquid Glass Tool Pill (ZERO solid gutter bar behind it!) ---
         this.hiddenNativeHost = new FrameLayout(activity);
@@ -209,6 +242,8 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
                 if (topBarCluster.getVisibility() != View.GONE) topBarCluster.setVisibility(View.GONE);
                 if (toolbarSyncBtn.getVisibility() != View.GONE) toolbarSyncBtn.setVisibility(View.GONE);
                 if (toolPillCard.getVisibility() != View.GONE) toolPillCard.setVisibility(View.GONE);
+                dismissSyncHoverPopup();
+                syncPill.setRibbonVisible(false);
             }
             return;
         }
@@ -223,10 +258,13 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
                 toolbar.addView(toolbarSyncBtn, makeToolbarParams(toolbar, dp(42), dp(42), Gravity.END | Gravity.CENTER_VERTICAL));
             }
             rootContent.addView(toolPillCard, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(44)));
+            syncPill.attach();
             attached = true;
             wasShowing = true;
             activeInstance = this;
             selectNativeTab(MODE_HOME);
+            BetterPageBridge.refreshNativeSyncState(activity);
+            syncPill.setRibbonVisible(true);
             rebuildToolRow(false);
             pillPositionDirty = true;
         }
@@ -236,6 +274,8 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
             wasShowing = true;
             // Re-sync hidden native tab when returning to a page (OneNote's ribbon resets to Insert).
             selectNativeTab(activeMode <= MODE_VIEW ? activeMode : MODE_HOME);
+            BetterPageBridge.refreshNativeSyncState(activity);
+            syncPill.setRibbonVisible(true);
         }
         if (nativeTabs.getVisibility() != View.GONE) {
             nativeTabs.setVisibility(View.GONE);
@@ -245,6 +285,7 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
         updateTabButtons();
         updateToolVisibility();
         positionFloatingToolPill();
+        syncPill.reposition();
     }
 
     private void positionFloatingToolPill() {
@@ -329,11 +370,14 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
     }
 
     private void updateSyncIcon(int state) {
-        if (cachedSyncState == state) return;
-        cachedSyncState = state;
         boolean dark = TablePopups.isDark(activity);
-        int fg = dark ? 0xFFE6E6EE : 0xFF2A2A32;
-        int activeBlue = dark ? 0xFF64D2FF : 0xFF007AFF;
+        BetterPageBridge.SyncSnapshot snap = BetterPageBridge.getSyncSnapshot(activity);
+        toolbarSyncBtn.setTooltipText(snap.detail);
+        toolbarSyncBtn.setContentDescription(snap.pillText);
+
+        if (cachedSyncState == state && cachedSyncDark == dark) return;
+        cachedSyncState = state;
+        cachedSyncDark = dark;
 
         if (syncSpinAnimator != null) {
             syncSpinAnimator.cancel();
@@ -341,27 +385,10 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
         }
         toolbarSyncBtn.setRotation(0f);
 
-        GlassIcons.Kind kind;
-        String desc;
-        if (state == BetterPageBridge.SYNC_ACTIVE) {
-            kind = GlassIcons.Kind.SYNC_ACTIVE;
-            desc = "Syncing…";
-        } else if (state == BetterPageBridge.SYNC_PENDING) {
-            kind = GlassIcons.Kind.SYNC_PENDING;
-            desc = "Unsynced changes — tap to sync now";
-        } else if (state == BetterPageBridge.SYNC_ERROR) {
-            kind = GlassIcons.Kind.SYNC_ERROR;
-            desc = "Sync issue — tap to retry";
-        } else {
-            kind = GlassIcons.Kind.SYNC_OK;
-            desc = "Synced — tap to sync now";
-        }
-        Drawable d = GlassIcons.create(activity, kind, 21, fg, activeBlue);
+        Drawable d = FluentIcons.createSyncIcon(activity, state, 21, dark);
         toolbarSyncBtn.setCompoundDrawablesRelative(d, null, null, null);
-        toolbarSyncBtn.setTooltipText(desc);
-        toolbarSyncBtn.setContentDescription(desc);
 
-        // Only spin the dual circular arrows during active sync — NEVER rotate a cloud!
+        // Only spin the Fluent circular sync arrows during active sync — NEVER rotate a cloud!
         if (state == BetterPageBridge.SYNC_ACTIVE) {
             syncSpinAnimator = ObjectAnimator.ofFloat(toolbarSyncBtn, View.ROTATION, 0f, 360f);
             syncSpinAnimator.setDuration(950L);
@@ -374,6 +401,15 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
     @Override
     public void onSyncStateChanged(int syncState) {
         updateSyncIcon(syncState);
+        syncPill.onSyncStateChanged(syncState, true);
+    }
+
+    private void dismissSyncHoverPopup() {
+        uiHandler.removeCallbacks(openSyncHoverTask);
+        if (syncHoverPopup != null) {
+            try { syncHoverPopup.dismiss(); } catch (Throwable ignored) {}
+            syncHoverPopup = null;
+        }
     }
 
     private static Method findMethodRecursive(Class<?> cls, String name) {
@@ -395,7 +431,9 @@ public final class BetterRibbon implements BetterPageBridge.FormatListener, Bett
             syncSpinAnimator = null;
         }
         if (activeInstance == this) activeInstance = null;
+        dismissSyncHoverPopup();
         dismissPopup();
+        syncPill.detach();
         if (!attached) return;
         attached = false;
         nativeTabs.setVisibility(View.VISIBLE);
