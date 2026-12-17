@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-17T04:43:13",
-  "description": "## [1.5.3](https://github.com/MintOcha/BetterOneNote/compare/v1.5.2...v1.5.3) (2026-12-17)\n\n### 🐛 Bug Fixes\n\n* tint Light Mode toolbar icons OneNote purple ([c6894dc](https://github.com/MintOcha/BetterOneNote/commit/c6894dc022bc28c3ba292e115652dfee76bbe711))",
-  "download_url": "https://github.com/MintOcha/BetterOneNote/releases/download/v1.5.3/patches-1.5.3.mpp",
+  "created_at": "2026-12-17T05:24:36",
+  "description": "## [1.5.4](https://github.com/MintOcha/BetterOneNote/compare/v1.5.3...v1.5.4) (2026-12-17)\n\n### 🐛 Bug Fixes\n\n* only show bottom sync status pill on errors and conflicts ([4bf3f45](https://github.com/MintOcha/BetterOneNote/commit/4bf3f454d479a2cbdcda87a7ea7a23250b5b26be))",
+  "download_url": "https://github.com/MintOcha/BetterOneNote/releases/download/v1.5.4/patches-1.5.4.mpp",
   "signature_download_url": "",
-  "version": "1.5.3"
+  "version": "1.5.4"
 }
