@@ -1,3 +1,9 @@
+## [1.6.0](https://github.com/MintOcha/BetterOneNote/compare/v1.5.7...v1.6.0) (2026-12-17)
+
+### ✨ New Features
+
+* custom top-bar banner images, solid-color banners, inset-seamless header, and single-line sync popover actions ([6f29d4a](https://github.com/MintOcha/BetterOneNote/commit/6f29d4aebf567dc9f1c350de8fe5dd5339dd9c0f))
+
 ## [1.5.7](https://github.com/MintOcha/BetterOneNote/compare/v1.5.6...v1.5.7) (2026-12-17)
 
 ### 🐛 Bug Fixes
