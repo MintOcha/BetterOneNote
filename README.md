@@ -37,7 +37,7 @@
 
 - **Zero-root installation** — Patches native anti-tamper checks, strips `sharedUserId` conflicts, and preserves Microsoft sign-in (MSAL).
 - **Tablet-first productivity** — Top-bar Liquid Glass ribbon, full contextual table editing, unlimited custom ink presets, and hardware keyboard shortcuts.
-- **Custom theming & top-bar banners** — Centralized theme engine with custom accent/tint colors (12 presets + `#RRGGBB` hex), Liquid Glass on/off, solid-color or custom image top-bar banners with framing/scrim sliders and one-tap accent matching.
+- **Custom theming & top-bar banners** — Centralized theme engine with custom accent/tint colors (12 presets + `#RRGGBB` hex), Liquid Glass on/off, solid-color or custom image top-bar banners with pan/pinch crop against the real top-bar aspect, framing/scrim sliders, and one-tap accent matching.
 - **Native sync visibility** — Official Microsoft Fluent UI sync icons, real-time `ONMSyncState` tracking, and tap-to-inspect sync diagnostics.
 - **Input reliability** — Fixes the infamous newline cursor-jump bug and enables direct image pasting from Android keyboards, clipboards, and drag-and-drop.
 
@@ -69,6 +69,12 @@ Fixes the input bug where pressing `Enter` and typing immediately (e.g., `fun` �
 Replaces the stretched mobile toolbar with a compact top-bar navigation capsule (`Home`, `Insert`, `Draw`, `View`, and contextual `Table`) paired with a floating Liquid Glass tool pill directly below. Sidebars, popovers, dialogs, and the navigation drawer share the same cohesive frosted design, and modal *"Opening notebook…"* dialogs are converted into non-blocking bottom progress pills.
 
 ![Insert ribbon](assets/screenshots/ribbon-insert.jpg)
+
+### Custom Top Bar Banners
+
+![Custom top-bar banner demo](assets/screenshots/banner-topbar.jpg)
+
+Pick any image in OneNote's **Settings → Appearance, accent & top bar**, then drag and pinch-crop it against the real top-bar aspect ratio. BetterOneNote keeps the original source for non-destructive re-cropping and adds vertical framing, scrim strength, and one-tap accent matching.
 
 ### Full Contextual Table Editing
 
