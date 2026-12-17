@@ -1,3 +1,9 @@
+## [1.5.6](https://github.com/MintOcha/BetterOneNote/compare/v1.5.5...v1.5.6) (2026-12-17)
+
+### 🐛 Bug Fixes
+
+* reliably tint Light Mode toolbar menu icons (Search/Undo/Redo) purple and fix Settings text contrast ([70cfee8](https://github.com/MintOcha/BetterOneNote/commit/70cfee8b94e841750009ff9aa27599e51aa89f1a))
+
 ## [1.5.5](https://github.com/MintOcha/BetterOneNote/compare/v1.5.4...v1.5.5) (2026-12-17)
 
 ### 🐛 Bug Fixes
